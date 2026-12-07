@@ -262,12 +262,44 @@ function evaluate(
       return { value: sanitize(ctx.env?.[arg] ?? '') };
     case 'user':
       return { value: sanitize(ctx.username ?? '') };
-    case 'select':
-    case 'cursor':
-      return { value: arg ?? '', select: true };
     default:
       throw new TemplateError(`Unknown placeholder "{${name}}"`);
   }
+}
+
+/** Index of the "}" closing the placeholder that starts at `start`, honouring nested braces; -1 if none. */
+function findClosingBrace(template: string, start: number): number {
+  let depth = 0;
+  for (let j = start; j < template.length; j++) {
+    if (template[j] === '{') {
+      depth++;
+    } else if (template[j] === '}') {
+      depth--;
+      if (depth === 0) {
+        return j;
+      }
+    }
+  }
+  return -1;
+}
+
+/** Splits at `sep`, ignoring separators inside nested braces. */
+function splitTopLevel(text: string, sep: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let current = '';
+  for (const ch of text) {
+    if (ch === '{') depth++;
+    if (ch === '}') depth--;
+    if (ch === sep && depth === 0) {
+      parts.push(current);
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  parts.push(current);
+  return parts;
 }
 
 const NAME_RE = /^([a-zA-Z]+)((?:[+-]\d+[yMwdhms])*)$/;
@@ -301,14 +333,14 @@ export function render(template: string, ctx: TemplateContext, options: RenderOp
       text += c;
       continue;
     }
-    const end = template.indexOf('}', i + 1);
+    const end = findClosingBrace(template, i);
     if (end === -1) {
       throw new TemplateError(`Unclosed placeholder starting at position ${i + 1}`);
     }
     const body = template.slice(i + 1, end);
     i = end;
 
-    const [head, ...transforms] = body.split('|');
+    const [head, ...rawTransforms] = splitTopLevel(body, '|');
     const colon = head.indexOf(':');
     const nameWithMod = (colon === -1 ? head : head.slice(0, colon)).trim();
     const arg = colon === -1 ? undefined : head.slice(colon + 1);
@@ -316,12 +348,31 @@ export function render(template: string, ctx: TemplateContext, options: RenderOp
     if (!nm) {
       throw new TemplateError(`Invalid placeholder "{${body}}"`);
     }
-    const result = evaluate(nm[1], nm[2], arg, ctx, options, state);
+    // "|select" marks the output of any placeholder as the input box selection
+    const transforms = rawTransforms.filter((t) => t.trim().toLowerCase() !== 'select');
+    const selectTransform = transforms.length !== rawTransforms.length;
+
+    let result: Evaluated;
+    const lname = nm[1].toLowerCase();
+    if ((lname === 'select' || lname === 'cursor') && !nm[2]) {
+      // The argument of {select:…} is itself a template: literal text stays literal,
+      // placeholders inside it are resolved, e.g. {select:{folder}} or {select:Note_{counter}}.
+      const inner = render(arg ?? '', ctx, options);
+      if (inner.usesCounter) {
+        state.usesCounter = true;
+      }
+      result = { value: inner.text, select: true };
+    } else {
+      if (arg !== undefined && /[{}]/.test(arg)) {
+        throw new TemplateError(`Nested placeholders are only allowed inside {select:…}: "{${body}}"`);
+      }
+      result = evaluate(nm[1], nm[2], arg, ctx, options, state);
+    }
     let value = result.value;
     for (const t of transforms) {
       value = applyTransform(value, t);
     }
-    if (result.select && !selection) {
+    if ((result.select || selectTransform) && !selection) {
       selection = [text.length, text.length + value.length];
     }
     text += value;

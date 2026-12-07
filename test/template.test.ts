@@ -219,3 +219,37 @@ describe('helpers', () => {
     assert.ok(validateFileName('CON.txt'));
   });
 });
+
+describe('{select} with placeholders', () => {
+  it('literal text is still literal', () => {
+    const res = render('{select:folder}.md', ctx());
+    assert.equal(res.text, 'folder.md');
+    assert.deepEqual(res.selection, [0, 6]);
+  });
+  it('nested placeholder selects the real folder name', () => {
+    const res = render('{date}_{select:{folder}}.md', ctx());
+    assert.equal(res.text, '2026-03-05_Data.md');
+    assert.deepEqual(res.selection, [11, 15]);
+  });
+  it('mixed text, several placeholders, transforms inside and outside', () => {
+    assert.equal(render('{select:{folder:1|upper}-{folder}}', ctx()).text, 'ALPHA-Data');
+    const res = render('x_{select:Note {counter:2}|lower}.md', ctx(), { counterAttempt: 2 });
+    assert.equal(res.text, 'x_note 03.md');
+    assert.deepEqual(res.selection, [2, 9]);
+    assert.equal(res.usesCounter, true);
+  });
+  it('|select transform on any placeholder', () => {
+    const res = render('{date}_{folder:1|select}_{folder}.md', ctx());
+    assert.equal(res.text, '2026-03-05_Alpha_Data.md');
+    assert.deepEqual(res.selection, [11, 16]);
+    assert.deepEqual(render('{path:1..0:-|upper|select}.txt', ctx()).selection, [0, 10]);
+  });
+  it('only the first selection counts', () => {
+    assert.deepEqual(render('{folder|select}_{select:b}', ctx()).selection, [0, 4]);
+  });
+  it('escaped braces and errors', () => {
+    assert.equal(render('{{select:{folder}}}', ctx()).text, '{select:Data}');
+    assert.throws(() => render('{select:{folder}', ctx()), TemplateError);
+    assert.throws(() => render('{folder:{date}}', ctx()), TemplateError);
+  });
+});

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- `{select:…}` resolves placeholders inside it, e.g. `{select:{folder}}` selects the real folder name. Plain text stays literal, so no words are reserved.
+- New `|select` transform to pre-select the output of any placeholder, e.g. `{folder:1|select}`.
+
 ## 0.3.2
 
 - Marketplace publisher set to `gass`.

@@ -106,11 +106,16 @@ The counter applies to the complete name, so `Data_{date}_{counter:2}.csv` start
 
 | Placeholder | Meaning |
 |---|---|
-| `{select:Title}` | inserts `Title` and **pre-selects** it in the input box so you can type right away (`{cursor:…}` works too) |
+| `{select:Title}` | inserts the literal text `Title` and **pre-selects** it in the input box so you can type right away (`{cursor:…}` works too) |
+| `{select:{folder}}` | placeholders inside `{select:…}` are resolved: selects the real folder name, e.g. `Data` |
+| `{select:Note_{counter:2}}` | literal text and placeholders can be mixed; the whole result is selected |
+| `{folder:1\|select}` | the `\|select` transform pre-selects the output of any placeholder |
 | `{match}`, `{match:1}`, `{match:name}` | whole match or groups from the rule's `regex` |
 | `{env:NAME}` | environment variable |
 | `{user}` | user name on this computer |
 | `{{` / `}}` | literal curly braces |
+
+Text inside `{select:…}` is literal unless it is wrapped in braces, so there are no reserved words: `{select:folder}` selects the word `folder`, `{select:{folder}}` selects the folder name. Only the first selection in a template is used.
 
 ### Transforms
 
@@ -130,6 +135,7 @@ Append with `|` after any placeholder; they can be chained: `{folder:1|slug|uppe
 | `pad:N` / `pad:N:x` | pad on the left (with `0` by default) |
 | `default:text` | fallback text if the value is empty |
 | `trim` | remove surrounding whitespace |
+| `select` | pre-select this value in the input box (see `{select:…}`) |
 
 ## Settings
 
@@ -204,4 +210,4 @@ npm run test:integration # launches VS Code and tests creating files
 npm run package          # builds new-file-from-path-<version>.vsix
 ```
 
-Install: in VS Code **Extensions → … → Install from VSIX…** or `code --install-extension new-file-from-path-0.3.2.vsix`.
+Install: in VS Code **Extensions → … → Install from VSIX…** or `code --install-extension new-file-from-path-0.4.0.vsix`.
