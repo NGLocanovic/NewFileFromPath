@@ -93,7 +93,10 @@ async function createFile(uri: vscode.Uri | undefined): Promise<void> {
   const defaultTemplate = cfg.get<string | string[]>('defaultTemplate', '{folder}_{date:YYYY-MM-DD}.md');
   const templates = rule
     ? templatesOf(rule)
-    : (Array.isArray(defaultTemplate) ? defaultTemplate : [defaultTemplate]).filter(Boolean);
+    : [
+        ...(Array.isArray(defaultTemplate) ? defaultTemplate : [defaultTemplate]),
+        ...cfg.get<string[]>('defaultTemplateChoices', []),
+      ].filter((t) => typeof t === 'string' && t.length > 0);
   if (templates.length === 0) {
     throw new Error('Keine Vorlage konfiguriert (newFileFromPath.defaultTemplate).');
   }

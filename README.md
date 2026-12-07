@@ -135,7 +135,8 @@ Mit `|` hinter jedem Platzhalter, beliebig verkettbar: `{folder:1|slug|upper}`
 
 | Einstellung | Standard | |
 |---|---|---|
-| `newFileFromPath.defaultTemplate` | `{folder}_{date:YYYY-MM-DD}.md` | Vorlage, wenn keine Regel passt (String oder Liste) |
+| `newFileFromPath.defaultTemplate` | `{folder}_{date:YYYY-MM-DD}.md` | Vorlage, wenn keine Regel passt |
+| `newFileFromPath.defaultTemplateChoices` | `[]` | weitere Vorlagen zur Auswahl, wenn keine Regel passt |
 | `newFileFromPath.rules` | `[]` | Regeln, siehe unten |
 | `newFileFromPath.defaultContent` | `""` | Anfangsinhalt neuer Dateien |
 | `newFileFromPath.askForName` | `true` | Namen vor dem Anlegen bearbeiten |
@@ -144,6 +145,8 @@ Mit `|` hinter jedem Platzhalter, beliebig verkettbar: `{folder:1|slug|upper}`
 | `newFileFromPath.timeFormat` | `HH-mm` | Format für `{time}` |
 | `newFileFromPath.pathSeparator` | `_` | Trennzeichen für `{path}` / `{relpath}` |
 | `newFileFromPath.locale` | `""` | Sprache für Monats-/Tagesnamen |
+
+Jede Einstellung zeigt in der Einstellungsoberfläche viele Beispiele. In der `settings.json` schlägt IntelliSense (Strg+Leertaste) Beispielwerte vor, und in `newFileFromPath.rules` gibt es fertige Regel-Vorlagen (Ordnername, Glob, Regex, mehrere Vorlagen, Anfangsinhalt, Datumsordner, Fallback …).
 
 ### Regeln
 
@@ -201,4 +204,4 @@ npm run test:integration # startet ein VS Code und testet das Anlegen von Dateie
 npm run package          # erzeugt new-file-from-path-<version>.vsix
 ```
 
-Installieren: in VS Code **Erweiterungen → … → Aus VSIX installieren…** oder `code --install-extension new-file-from-path-0.1.0.vsix`.
+Installieren: in VS Code **Erweiterungen → … → Aus VSIX installieren…** oder `code --install-extension new-file-from-path-0.2.0.vsix`.

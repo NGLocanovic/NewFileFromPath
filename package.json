@@ -2,7 +2,7 @@
   "name": "new-file-from-path",
   "displayName": "New File from Path",
   "description": "Neue Datei per Rechtsklick auf einen Ordner – der Dateiname wird aus dem Ordnerpfad, Datum, Zähler u. v. m. nach konfigurierbaren Vorlagen erzeugt.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "nglocanovic",
   "license": "MIT",
   "icon": "images/icon.png",
@@ -47,20 +47,39 @@
       "title": "New File from Path",
       "properties": {
         "newFileFromPath.defaultTemplate": {
-          "type": [
-            "string",
-            "array"
+          "type": "string",
+          "default": "{folder}_{date:YYYY-MM-DD}.md",
+          "markdownDescription": "Vorlage für den Dateinamen, wenn keine Regel aus `#newFileFromPath.rules#` passt. Weitere Vorlagen zur Auswahl: `#newFileFromPath.defaultTemplateChoices#`.\n\n**Beispiele:**\n- `{folder}_{date:YYYY-MM-DD}.md` → `Daten_2026-12-07.md`\n- `{date:YYYY-MM-DD}_{folder}_{counter:2}.txt` → `2026-12-07_Daten_01.txt`\n- `{date:YYYYMMDD}_{path:1..0:-}.md` → `20261207_Alpha-Daten.md`\n- `{date:YYYY-MM-DD}_{select:Titel}.md` → `Titel` ist markiert und wird direkt überschrieben\n- `{folder|slug}-{hash:6}.json` → `daten-3fa9c0.json`\n- `{date:YYYY}/{date:MM}/{date:DD}_{folder}.md` → legt Unterordner `2026/12/` an\n\n**Ordner** (gezählt vom angeklickten Ordner nach oben, Beispiel `ws/Projekte/Alpha/Daten`):\n- `{folder}` → `Daten` · `{folder:1}` / `{parent}` → `Alpha` · `{folder:2}` / `{grandparent}` → `Projekte`\n- `{folder:-1}` / `{root}` → `ws` (Workspace) · `{root:1}` → `Projekte` (erste Ebene darunter)\n- `{path}` → `ws_Projekte_Alpha_Daten` · `{path:1..0}` → `Alpha_Daten` · `{path:2..0:-}` → `Projekte-Alpha-Daten`\n- `{path:0..2: }` → `Daten Alpha Projekte` (umgekehrt) · `{path:..1}` → ab Wurzel bis Ebene 1 · `{path:1..0:/}` → Unterordner `Alpha/Daten`\n- `{relpath}` → `Projekte_Alpha_Daten` · `{workspace}` → `ws` · `{depth}` → `3`\n\n**Datum** (Kürzel wie Moment.js):\n- `{date}` → `2026-12-07` · `{date:DD.MM.YYYY}` → `07.12.2026` · `{date:YYYYMMDD_HHmmss}` → `20261207_221005`\n- `{date:YYYY-[KW]WW}` → `2026-KW50` · `{date:dddd}` → `Montag` · `{date:MMMM YYYY}` → `Dezember 2026` · `{date:YYYY-[Q]Q}` → `2026-Q4`\n- `{date+1d}` → morgen · `{date-1w}` → vor einer Woche · `{date+1M-1d}` · `{time}` → `22-10` · `{timestamp}`\n\n**Zähler & eindeutige Werte:**\n- `{counter}` → nächste freie Nummer `1`, `2`, … · `{counter:3}` → `001` · `{counter:2:0}` → ab `00`\n- `{hash}` → `3fa9c01e` · `{hash:4}` → `b71d` · `{id}` → `k3x9qa` · `{uuid}`\n\n**Sonstiges:** `{select:Titel}` (wird im Eingabefeld markiert) · `{user}` · `{env:NAME}` · `{match:1}` (Regex-Gruppe) · `{{` `}}` für Klammern\n\n**Umwandlungen** mit `|`: `{folder|upper}` → `DATEN` · `{folder|lower}` · `{folder|slug}` · `{folder:1|snake}` · `{folder|camel}` · `{folder|pascal}` · `{folder|first:3}` → `Dat` · `{folder|replace:a:4}` · `{folder:5|default:none}`",
+          "examples": [
+            "{folder}_{date:YYYY-MM-DD}.md",
+            "{date:YYYY-MM-DD}_{folder}_{counter:2}.txt",
+            "{date:YYYYMMDD}_{path:1..0:-}.md",
+            "{date:YYYY-MM-DD}_{select:Titel}.md",
+            "{folder|slug}-{hash:6}.json",
+            "{date:YYYY}/{date:MM}/{date:DD}_{folder}.md"
           ],
+          "order": 1
+        },
+        "newFileFromPath.defaultTemplateChoices": {
+          "type": "array",
           "items": {
             "type": "string"
           },
-          "default": "{folder}_{date:YYYY-MM-DD}.md",
-          "markdownDescription": "Vorlage für den Dateinamen, wenn keine Regel aus `#newFileFromPath.rules#` passt. Mehrere Vorlagen (Array) → Auswahlliste. Platzhalter siehe README, z. B. `{folder}`, `{folder:1}`, `{path:2..0:_}`, `{date:YYYY-MM-DD}`, `{counter:3}`, `{hash:6}`."
+          "default": [],
+          "order": 2,
+          "markdownDescription": "Weitere Vorlagen neben `#newFileFromPath.defaultTemplate#`. Sind hier Einträge vorhanden, erscheint beim Anlegen eine Auswahlliste mit Vorschau (gilt, wenn keine Regel passt).\n\n**Beispiele:**\n- `{date:YYYY-[KW]WW}_{folder}.md` → `2026-KW50_Daten.md`\n- `{folder}_{counter:3}.txt` → `Daten_001.txt`\n- `{date:YYYYMMDD_HHmmss}_{folder|lower}.log` → `20261207_221005_daten.log`\n- `{path:2..0:-}_{date}.md` → `Projekte-Alpha-Daten_2026-12-07.md`\n- `{date}_{select:Titel}.md`\n- `{folder|slug}-{uuid}.json`",
+          "examples": [
+            [
+              "{date:YYYY-[KW]WW}_{folder}.md",
+              "{folder}_{counter:3}.txt",
+              "{date:YYYYMMDD_HHmmss}_{folder|lower}.log"
+            ]
+          ]
         },
         "newFileFromPath.rules": {
           "type": "array",
           "default": [],
-          "markdownDescription": "Regeln, die je nach Ordner eine eigene Vorlage festlegen. Die **erste** passende Regel gewinnt. Alle angegebenen Bedingungen (`folder`, `path`, `regex`, `workspace`) müssen zutreffen.",
+          "markdownDescription": "Regeln, die je nach Ordner eine eigene Vorlage festlegen. Die **erste** passende Regel gewinnt; alle angegebenen Bedingungen müssen zutreffen. Groß-/Kleinschreibung wird ignoriert (außer `\"caseSensitive\": true`). In der settings.json gibt es beim Tippen von `{` in der Liste fertige **Beispiel-Regeln** zur Auswahl (Strg+Leertaste).\n\n**Bedingungen:**\n- `\"folder\": \"Daten\"` – Ordner heißt genau *Daten*\n- `\"folder\": \"Daten*\"` – beginnt mit *Daten* · `\"folder\": \"{Daten,Data}\"` – eins von beiden · `\"folder\": \"20[0-9][0-9]\"` – Jahresordner\n- `\"path\": \"Projekte/*/Daten\"` – *Daten* direkt in einem Projektordner · `\"path\": \"**/Protokolle\"` – *Protokolle* in beliebiger Tiefe · `\"path\": \"Archiv/**\"` – alles unter *Archiv*\n- `\"regex\": \"^Kunden/(?<kunde>[^/]+)\"` – Kundenname als `{match:kunde}` verfügbar\n- `\"workspace\": \"Firma*\"` – nur in bestimmten Workspace-Ordnern\n- keine Bedingung – passt immer (als letzter Eintrag für alles Übrige)\n\n**Beispiel:**\n```json\n[\n  { \"folder\": \"Daten\", \"template\": \"{date:YYYY-MM-DD}_{parent}_{counter:2}.csv\" },\n  { \"name\": \"Protokolle\", \"path\": \"**/Protokolle\",\n    \"template\": [\"{date:YYYY-MM-DD}_Protokoll_{select:Thema}.md\", \"{date:YYYY-[KW]WW}_Wochenrunde.md\"],\n    \"content\": \"# Protokoll {date:DD.MM.YYYY} – {parent}\\n\\n\" },\n  { \"regex\": \"^Kunden/(?<kunde>[^/]+)\", \"template\": \"{match:kunde|slug}_{date:YYYYMMDD}_{hash:4}.txt\" },\n  { \"folder\": \"{Bilder,Images}\", \"template\": \"IMG_{date:YYYYMMDD_HHmmss}.png\" }\n]\n```",
           "items": {
             "type": "object",
             "required": [
@@ -70,23 +89,55 @@
             "properties": {
               "name": {
                 "type": "string",
-                "description": "Anzeigename der Regel (optional)."
+                "description": "Anzeigename der Regel (optional).",
+                "examples": [
+                  "Protokolle",
+                  "Kunden",
+                  "Bilder"
+                ]
               },
               "folder": {
                 "type": "string",
-                "markdownDescription": "Glob auf den Namen des angeklickten Ordners, z. B. `Daten`, `Daten*`, `{Daten,Data}`."
+                "markdownDescription": "Glob auf den Namen des angeklickten Ordners.\n\nBeispiele: `Daten` · `Daten*` · `*_Export` · `{Daten,Data}` · `20[0-9][0-9]` · `?? Kunden`",
+                "examples": [
+                  "Daten",
+                  "Daten*",
+                  "*_Export",
+                  "{Daten,Data}",
+                  "20[0-9][0-9]",
+                  "{Bilder,Images,Fotos}"
+                ]
               },
               "path": {
                 "type": "string",
-                "markdownDescription": "Glob auf den Pfad relativ zum Workspace-Ordner, z. B. `Projekte/*/Daten` oder `**/Daten/**`."
+                "markdownDescription": "Glob auf den Pfad relativ zum Workspace-Ordner (`/` als Trenner). `*` = ein Ordnername, `**` = beliebig viele Ebenen.\n\nBeispiele: `Projekte/*/Daten` · `**/Daten` · `Archiv/**` · `Kunden/*` · `docs/{de,en}/**`",
+                "examples": [
+                  "Projekte/*/Daten",
+                  "**/Daten",
+                  "Archiv/**",
+                  "Kunden/*",
+                  "docs/{de,en}/**",
+                  "**/Protokolle"
+                ]
               },
               "regex": {
                 "type": "string",
-                "markdownDescription": "Regulärer Ausdruck auf den Pfad relativ zum Workspace-Ordner (mit `/` getrennt). Gruppen stehen als `{match:1}` bzw. `{match:name}` zur Verfügung."
+                "markdownDescription": "Regulärer Ausdruck auf den Pfad relativ zum Workspace-Ordner. Gruppen stehen als `{match:1}` bzw. benannt als `{match:name}` zur Verfügung, `{match}` ist der ganze Treffer.\n\nBeispiele:\n- `^Kunden/(?<kunde>[^/]+)` → `{match:kunde}`\n- `^Projekte/(\\d{4})-(.+?)/` → `{match:1}` = Jahr, `{match:2}` = Projektname\n- `/(Daten|Data)$` → Ordner *Daten* oder *Data* in beliebiger Tiefe",
+                "examples": [
+                  "^Kunden/(?<kunde>[^/]+)",
+                  "^Projekte/(\\d{4})-(.+?)/",
+                  "/(Daten|Data)$",
+                  "^(?<bereich>[^/]+)/(?<thema>[^/]+)$"
+                ]
               },
               "workspace": {
                 "type": "string",
-                "description": "Glob auf den Namen des Workspace-Ordners (für Multi-Root-Workspaces)."
+                "description": "Glob auf den Namen des Workspace-Ordners (für Multi-Root-Workspaces).",
+                "markdownDescription": "Glob auf den Namen des Workspace-Ordners (für Multi-Root-Workspaces).\n\nBeispiele: `Firma*` · `{privat,notizen}`",
+                "examples": [
+                  "Firma*",
+                  "{privat,notizen}"
+                ]
               },
               "template": {
                 "type": [
@@ -96,54 +147,235 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "Vorlage für den Dateinamen oder Liste von Vorlagen (Auswahl beim Anlegen)."
+                "description": "Vorlage für den Dateinamen oder Liste von Vorlagen (Auswahl beim Anlegen).",
+                "markdownDescription": "Vorlage für den Dateinamen oder Liste von Vorlagen (Auswahl beim Anlegen).\n\nBeispiele:\n- `{date:YYYY-MM-DD}_{folder}_{counter:2}.csv`\n- `{date:YYYYMMDD}_{path:1..0:-}.md`\n- `{date:YYYY-MM-DD}_{select:Thema}.md`\n- `{match:kunde|slug}_{hash:4}.txt`\n- `[\"{date}_{select:Titel}.md\", \"{folder}_{counter:3}.md\"]`\n\n**Ordner** (gezählt vom angeklickten Ordner nach oben, Beispiel `ws/Projekte/Alpha/Daten`):\n- `{folder}` → `Daten` · `{folder:1}` / `{parent}` → `Alpha` · `{folder:2}` / `{grandparent}` → `Projekte`\n- `{folder:-1}` / `{root}` → `ws` (Workspace) · `{root:1}` → `Projekte` (erste Ebene darunter)\n- `{path}` → `ws_Projekte_Alpha_Daten` · `{path:1..0}` → `Alpha_Daten` · `{path:2..0:-}` → `Projekte-Alpha-Daten`\n- `{path:0..2: }` → `Daten Alpha Projekte` (umgekehrt) · `{path:..1}` → ab Wurzel bis Ebene 1 · `{path:1..0:/}` → Unterordner `Alpha/Daten`\n- `{relpath}` → `Projekte_Alpha_Daten` · `{workspace}` → `ws` · `{depth}` → `3`\n\n**Datum** (Kürzel wie Moment.js):\n- `{date}` → `2026-12-07` · `{date:DD.MM.YYYY}` → `07.12.2026` · `{date:YYYYMMDD_HHmmss}` → `20261207_221005`\n- `{date:YYYY-[KW]WW}` → `2026-KW50` · `{date:dddd}` → `Montag` · `{date:MMMM YYYY}` → `Dezember 2026` · `{date:YYYY-[Q]Q}` → `2026-Q4`\n- `{date+1d}` → morgen · `{date-1w}` → vor einer Woche · `{date+1M-1d}` · `{time}` → `22-10` · `{timestamp}`\n\n**Zähler & eindeutige Werte:**\n- `{counter}` → nächste freie Nummer `1`, `2`, … · `{counter:3}` → `001` · `{counter:2:0}` → ab `00`\n- `{hash}` → `3fa9c01e` · `{hash:4}` → `b71d` · `{id}` → `k3x9qa` · `{uuid}`\n\n**Sonstiges:** `{select:Titel}` (wird im Eingabefeld markiert) · `{user}` · `{env:NAME}` · `{match:1}` (Regex-Gruppe) · `{{` `}}` für Klammern\n\n**Umwandlungen** mit `|`: `{folder|upper}` → `DATEN` · `{folder|lower}` · `{folder|slug}` · `{folder:1|snake}` · `{folder|camel}` · `{folder|pascal}` · `{folder|first:3}` → `Dat` · `{folder|replace:a:4}` · `{folder:5|default:none}`",
+                "examples": [
+                  "{date:YYYY-MM-DD}_{folder}_{counter:2}.csv",
+                  "{date:YYYYMMDD}_{path:1..0:-}.md",
+                  "{date:YYYY-MM-DD}_{select:Thema}.md",
+                  "{match:kunde|slug}_{date:YYYYMMDD}_{hash:4}.txt",
+                  "IMG_{date:YYYYMMDD_HHmmss_SSS}.png",
+                  [
+                    "{date:YYYY-MM-DD}_{select:Titel}.md",
+                    "{folder}_{counter:3}.md"
+                  ]
+                ]
               },
               "content": {
                 "type": "string",
-                "description": "Optionaler Anfangsinhalt der Datei (gleiche Platzhalter)."
+                "markdownDescription": "Optionaler Anfangsinhalt der Datei mit denselben Platzhaltern. Zeilenumbruch als `\\n`.\n\nBeispiele:\n- `# {folder} – {date:DD.MM.YYYY}\\n\\n`\n- `---\\ntitle: {select:Titel}\\ndate: {date:YYYY-MM-DD}\\n---\\n`\n- `Datum;Wert\\n` (CSV-Kopfzeile)",
+                "examples": [
+                  "# {folder} – {date:DD.MM.YYYY}\n\n",
+                  "---\ndate: {date:YYYY-MM-DD}\nfolder: {folder}\n---\n\n",
+                  "Datum;Wert\n"
+                ]
               },
               "caseSensitive": {
                 "type": "boolean",
                 "default": false,
                 "description": "Groß-/Kleinschreibung beim Vergleich beachten."
               }
+            },
+            "defaultSnippets": [
+              {
+                "label": "Ordnername → Vorlage",
+                "description": "Regel für einen Ordner mit bestimmtem Namen",
+                "body": {
+                  "folder": "${1:Daten}",
+                  "template": "{date:YYYY-MM-DD}_{folder}_{counter:2}.csv"
+                }
+              },
+              {
+                "label": "Ordnername mit Platzhalter (Glob)",
+                "description": "z. B. alle Ordner, die mit 'Daten' beginnen",
+                "body": {
+                  "folder": "${1:Daten*}",
+                  "template": "{folder}_{date:YYYYMMDD}.txt"
+                }
+              },
+              {
+                "label": "Pfad (Glob) → Vorlage",
+                "description": "Regel für einen Pfad relativ zum Workspace",
+                "body": {
+                  "path": "${1:Projekte/*/Daten}",
+                  "template": "{folder:1}_{date:YYYY-MM-DD}.csv"
+                }
+              },
+              {
+                "label": "Ordner in beliebiger Tiefe",
+                "description": "**/Name passt überall im Workspace",
+                "body": {
+                  "path": "**/${1:Protokolle}",
+                  "template": "{date:YYYY-MM-DD}_{select:Thema}.md"
+                }
+              },
+              {
+                "label": "Regex mit Gruppe",
+                "description": "Teile des Pfads als {match:name} weiterverwenden",
+                "body": {
+                  "regex": "${1:^Kunden/(?<kunde>[^/]+)}",
+                  "template": "{match:kunde|slug}_{date:YYYYMMDD}.txt"
+                }
+              },
+              {
+                "label": "Mehrere Vorlagen zur Auswahl",
+                "description": "Beim Anlegen erscheint eine Auswahlliste",
+                "body": {
+                  "name": "${1:Notizen}",
+                  "folder": "${2:Notizen}",
+                  "template": [
+                    "{date:YYYY-MM-DD}_{select:Titel}.md",
+                    "{date:YYYY-[KW]WW}_Wochennotiz.md",
+                    "{folder}_{counter:3}.md"
+                  ]
+                }
+              },
+              {
+                "label": "Mit Anfangsinhalt",
+                "description": "Datei wird mit Text vorbefüllt",
+                "body": {
+                  "folder": "${1:Protokolle}",
+                  "template": "{date:YYYY-MM-DD}_Protokoll.md",
+                  "content": "# Protokoll {date:DD.MM.YYYY} – {parent}\n\n## Teilnehmer\n\n## Themen\n"
+                }
+              },
+              {
+                "label": "Tagebuch / Datumsordner",
+                "description": "Legt Unterordner Jahr/Monat an",
+                "body": {
+                  "folder": "${1:Journal}",
+                  "template": "{date:YYYY}/{date:MM}/{date:YYYY-MM-DD}_{date:dddd}.md"
+                }
+              },
+              {
+                "label": "Eindeutige Datei (Hash/ID)",
+                "description": "Zufälliger Anhang, keine Kollisionen",
+                "body": {
+                  "folder": "${1:Export}",
+                  "template": "{folder|lower}_{date:YYYYMMDD}_{hash:6}.json"
+                }
+              },
+              {
+                "label": "Fallback (passt immer)",
+                "description": "Als letzte Regel für alle übrigen Ordner",
+                "body": {
+                  "template": "{folder}_{date:YYYY-MM-DD}.md"
+                }
+              }
+            ]
+          },
+          "defaultSnippets": [
+            {
+              "label": "Beispiel-Regeln (Daten, Protokolle, Kunden, Bilder, Rest)",
+              "body": [
+                {
+                  "folder": "Daten",
+                  "template": "{date:YYYY-MM-DD}_{parent}_{counter:2}.csv"
+                },
+                {
+                  "name": "Protokolle",
+                  "path": "**/Protokolle",
+                  "template": [
+                    "{date:YYYY-MM-DD}_Protokoll_{select:Thema}.md",
+                    "{date:YYYY-[KW]WW}_Wochenrunde.md"
+                  ],
+                  "content": "# Protokoll {date:DD.MM.YYYY} – {parent}\n\n"
+                },
+                {
+                  "regex": "^Kunden/(?<kunde>[^/]+)",
+                  "template": "{match:kunde|slug}_{date:YYYYMMDD}_{hash:4}.txt"
+                },
+                {
+                  "folder": "{Bilder,Images}",
+                  "template": "IMG_{date:YYYYMMDD_HHmmss}.png"
+                },
+                {
+                  "template": "{folder}_{date:YYYY-MM-DD}.md"
+                }
+              ]
             }
-          }
+          ],
+          "order": 3
         },
         "newFileFromPath.defaultContent": {
           "type": "string",
           "default": "",
-          "description": "Anfangsinhalt neuer Dateien, wenn die Regel keinen eigenen 'content' hat (gleiche Platzhalter)."
+          "markdownDescription": "Anfangsinhalt neuer Dateien, wenn die Regel keinen eigenen `content` hat (gleiche Platzhalter wie im Dateinamen, Zeilenumbruch als `\\n` in der settings.json).\n\nBeispiele:\n- `# {folder} – {date:DD.MM.YYYY}` → `# Daten – 07.12.2026`\n- `Erstellt am {date:dddd, D. MMMM YYYY} von {user}`\n- `// {path:2..0:/}`",
+          "examples": [
+            "# {folder} – {date:DD.MM.YYYY}\n\n",
+            "Erstellt am {date:dddd, D. MMMM YYYY} von {user}\n",
+            "// {path:2..0:/}\n"
+          ],
+          "order": 4
         },
         "newFileFromPath.askForName": {
           "type": "boolean",
           "default": true,
-          "description": "Vorgeschlagenen Namen vor dem Anlegen in einem Eingabefeld anzeigen und bearbeiten lassen."
+          "markdownDescription": "Vorgeschlagenen Namen vor dem Anlegen in einem Eingabefeld anzeigen. Markiert ist der Name ohne Endung bzw. der Teil aus `{select:…}`. Aus: Datei wird sofort mit dem Vorschlag angelegt.",
+          "order": 5
         },
         "newFileFromPath.openAfterCreate": {
           "type": "boolean",
           "default": true,
-          "description": "Neue Datei nach dem Anlegen im Editor öffnen."
+          "description": "Neue Datei nach dem Anlegen im Editor öffnen.",
+          "order": 6
         },
         "newFileFromPath.dateFormat": {
           "type": "string",
           "default": "YYYY-MM-DD",
-          "markdownDescription": "Standardformat für `{date}` ohne eigenes Format."
+          "markdownDescription": "Standardformat für `{date}` ohne eigenes Format. Text in `[ ]` wird wörtlich übernommen.\n\n**Beispiele** (für Mo, 07.12.2026, 22:10:05):\n- `YYYY-MM-DD` → `2026-12-07` · `YYYYMMDD` → `20261207` · `DD.MM.YYYY` → `07.12.2026` · `YY-M-D` → `26-12-7`\n- `YYYY-[KW]WW` → `2026-KW50` · `YYYY-[Q]Q` → `2026-Q4` · `DD_MMM_YYYY` → `07_Dez_2026` · `dddd` → `Montag`\n\n**Kürzel:** `YYYY` `YY` Jahr · `Q` Quartal · `MM` `M` Monat · `MMMM` `MMM` Monatsname · `DD` `D` Tag · `DDDD` `DDD` Tag im Jahr · `dddd` `ddd` `dd` Wochentag · `d` `E` Wochentag als Zahl · `WW` `W` ISO-Kalenderwoche · `GGGG` Jahr der KW · `HH` `H` Stunde (0–23) · `hh` `h` Stunde (1–12) · `A` `a` AM/PM · `mm` `m` Minute · `ss` `s` Sekunde · `SSS` Millisekunden · `X` `x` Unix-Zeit",
+          "examples": [
+            "YYYY-MM-DD",
+            "YYYYMMDD",
+            "DD.MM.YYYY",
+            "YYYY-[KW]WW",
+            "YYYY-[Q]Q",
+            "YYYY-MM-DD_HHmm",
+            "DD_MMM_YYYY"
+          ],
+          "order": 7
         },
         "newFileFromPath.timeFormat": {
           "type": "string",
           "default": "HH-mm",
-          "markdownDescription": "Standardformat für `{time}` ohne eigenes Format."
+          "markdownDescription": "Standardformat für `{time}` ohne eigenes Format. Achtung: `:` ist in Windows-Dateinamen verboten.\n\n**Beispiele** (22:10:05): `HH-mm` → `22-10` · `HHmm` → `2210` · `HHmmss` → `221005` · `HH[h]mm` → `22h10` · `hh-mm A` → `10-10 PM` · `HH-mm-ss-SSS`",
+          "examples": [
+            "HH-mm",
+            "HHmm",
+            "HHmmss",
+            "HH[h]mm",
+            "hh-mm A",
+            "HH-mm-ss-SSS"
+          ],
+          "order": 8
         },
         "newFileFromPath.pathSeparator": {
           "type": "string",
           "default": "_",
-          "markdownDescription": "Standard-Trennzeichen für `{path}` und `{relpath}`."
+          "markdownDescription": "Standard-Trennzeichen für `{path}` und `{relpath}`, wenn dort keins angegeben ist (pro Platzhalter überschreibbar mit `{path:2..0:-}`).\n\n**Beispiele** für `ws/Projekte/Alpha`: `_` → `ws_Projekte_Alpha` · `-` → `ws-Projekte-Alpha` · `.` → `ws.Projekte.Alpha` · ` ` → `ws Projekte Alpha` · `/` → legt Unterordner an",
+          "examples": [
+            "_",
+            "-",
+            ".",
+            " ",
+            "__",
+            "/"
+          ],
+          "order": 9
         },
         "newFileFromPath.locale": {
           "type": "string",
           "default": "",
-          "markdownDescription": "Sprache für Monats- und Wochentagsnamen (`MMMM`, `dddd`), z. B. `de` oder `en`. Leer = Sprache von VS Code."
+          "markdownDescription": "Sprache für Monats- und Wochentagsnamen (`MMMM`, `MMM`, `dddd`, `ddd`). Leer = Sprache von VS Code.\n\n**Beispiele:** `de` → `Dezember`, `Montag` · `en` → `December`, `Monday` · `fr` → `décembre`, `lundi` · `es`, `it`, `nl` …",
+          "examples": [
+            "de",
+            "en",
+            "fr",
+            "es",
+            "it",
+            "nl"
+          ],
+          "order": 10
         }
       }
     }
