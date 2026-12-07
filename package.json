@@ -1,0 +1,167 @@
+{
+  "name": "new-file-from-path",
+  "displayName": "New File from Path",
+  "description": "Neue Datei per Rechtsklick auf einen Ordner – der Dateiname wird aus dem Ordnerpfad, Datum, Zähler u. v. m. nach konfigurierbaren Vorlagen erzeugt.",
+  "version": "0.1.0",
+  "publisher": "nglocanovic",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NGLocanovic/NewFileFromPath.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "new file",
+    "file name",
+    "template",
+    "explorer",
+    "date"
+  ],
+  "main": "./out/src/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {
+        "command": "newFileFromPath.create",
+        "title": "Neue Datei aus Pfad…",
+        "category": "New File from Path",
+        "icon": "$(new-file)"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "newFileFromPath.create",
+          "group": "navigation@1",
+          "when": "explorerResourceIsFolder"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "New File from Path",
+      "properties": {
+        "newFileFromPath.defaultTemplate": {
+          "type": [
+            "string",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "default": "{folder}_{date:YYYY-MM-DD}.md",
+          "markdownDescription": "Vorlage für den Dateinamen, wenn keine Regel aus `#newFileFromPath.rules#` passt. Mehrere Vorlagen (Array) → Auswahlliste. Platzhalter siehe README, z. B. `{folder}`, `{folder:1}`, `{path:2..0:_}`, `{date:YYYY-MM-DD}`, `{counter:3}`, `{hash:6}`."
+        },
+        "newFileFromPath.rules": {
+          "type": "array",
+          "default": [],
+          "markdownDescription": "Regeln, die je nach Ordner eine eigene Vorlage festlegen. Die **erste** passende Regel gewinnt. Alle angegebenen Bedingungen (`folder`, `path`, `regex`, `workspace`) müssen zutreffen.",
+          "items": {
+            "type": "object",
+            "required": [
+              "template"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Anzeigename der Regel (optional)."
+              },
+              "folder": {
+                "type": "string",
+                "markdownDescription": "Glob auf den Namen des angeklickten Ordners, z. B. `Daten`, `Daten*`, `{Daten,Data}`."
+              },
+              "path": {
+                "type": "string",
+                "markdownDescription": "Glob auf den Pfad relativ zum Workspace-Ordner, z. B. `Projekte/*/Daten` oder `**/Daten/**`."
+              },
+              "regex": {
+                "type": "string",
+                "markdownDescription": "Regulärer Ausdruck auf den Pfad relativ zum Workspace-Ordner (mit `/` getrennt). Gruppen stehen als `{match:1}` bzw. `{match:name}` zur Verfügung."
+              },
+              "workspace": {
+                "type": "string",
+                "description": "Glob auf den Namen des Workspace-Ordners (für Multi-Root-Workspaces)."
+              },
+              "template": {
+                "type": [
+                  "string",
+                  "array"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "description": "Vorlage für den Dateinamen oder Liste von Vorlagen (Auswahl beim Anlegen)."
+              },
+              "content": {
+                "type": "string",
+                "description": "Optionaler Anfangsinhalt der Datei (gleiche Platzhalter)."
+              },
+              "caseSensitive": {
+                "type": "boolean",
+                "default": false,
+                "description": "Groß-/Kleinschreibung beim Vergleich beachten."
+              }
+            }
+          }
+        },
+        "newFileFromPath.defaultContent": {
+          "type": "string",
+          "default": "",
+          "description": "Anfangsinhalt neuer Dateien, wenn die Regel keinen eigenen 'content' hat (gleiche Platzhalter)."
+        },
+        "newFileFromPath.askForName": {
+          "type": "boolean",
+          "default": true,
+          "description": "Vorgeschlagenen Namen vor dem Anlegen in einem Eingabefeld anzeigen und bearbeiten lassen."
+        },
+        "newFileFromPath.openAfterCreate": {
+          "type": "boolean",
+          "default": true,
+          "description": "Neue Datei nach dem Anlegen im Editor öffnen."
+        },
+        "newFileFromPath.dateFormat": {
+          "type": "string",
+          "default": "YYYY-MM-DD",
+          "markdownDescription": "Standardformat für `{date}` ohne eigenes Format."
+        },
+        "newFileFromPath.timeFormat": {
+          "type": "string",
+          "default": "HH-mm",
+          "markdownDescription": "Standardformat für `{time}` ohne eigenes Format."
+        },
+        "newFileFromPath.pathSeparator": {
+          "type": "string",
+          "default": "_",
+          "markdownDescription": "Standard-Trennzeichen für `{path}` und `{relpath}`."
+        },
+        "newFileFromPath.locale": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Sprache für Monats- und Wochentagsnamen (`MMMM`, `dddd`), z. B. `de` oder `en`. Leer = Sprache von VS Code."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile",
+    "test": "node --test out/test/*.test.js",
+    "test:integration": "npm run compile && node out/test/integration/runTest.js",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "1.85.0",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^3.2.0",
+    "typescript": "^5.6.0"
+  }
+}
