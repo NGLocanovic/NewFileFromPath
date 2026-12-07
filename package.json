@@ -3,7 +3,7 @@
   "displayName": "New File from Path",
   "description": "Right-click a folder to create a new file whose name is built from the folder path, the date, a counter and more, using configurable templates.",
   "version": "0.3.1",
-  "publisher": "nglocanovic",
+  "publisher": "gass",
   "license": "MIT",
   "icon": "images/icon.png",
   "repository": {
