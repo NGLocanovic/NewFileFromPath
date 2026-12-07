@@ -108,7 +108,7 @@ export function applyDateOffset(date: Date, offset: string): Date {
     }
   }
   if (consumed !== offset.length) {
-    throw new Error(`Ungültiger Datums-Offset "${offset}" (Beispiel: +1d, -2w, +1M-1d)`);
+    throw new Error(`Invalid date offset "${offset}" (examples: +1d, -2w, +1M-1d)`);
   }
   return result;
 }

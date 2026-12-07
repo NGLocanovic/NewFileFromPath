@@ -6,20 +6,20 @@ import { findRule, Rule, RuleError, templatesOf } from '../src/core/rules';
 
 describe('glob', () => {
   it('basic wildcards', () => {
-    assert.ok(globMatch('Daten', 'daten'));
-    assert.ok(!globMatch('Daten', 'daten', true));
-    assert.ok(globMatch('Dat*', 'Datenbank'));
-    assert.ok(globMatch('Dat?n', 'Daten'));
-    assert.ok(globMatch('{Daten,Data}', 'Data'));
-    assert.ok(globMatch('[DE]aten', 'Eaten'));
+    assert.ok(globMatch('Data', 'data'));
+    assert.ok(!globMatch('Data', 'data', true));
+    assert.ok(globMatch('Dat*', 'Database'));
+    assert.ok(globMatch('Dat?', 'Data'));
+    assert.ok(globMatch('{Data,Files}', 'Files'));
+    assert.ok(globMatch('[DE]ata', 'Eata'));
     assert.ok(!globMatch('*', 'a/b'));
   });
   it('globstar', () => {
-    assert.ok(globMatch('**/Daten', 'Daten'));
-    assert.ok(globMatch('**/Daten', 'a/b/Daten'));
-    assert.ok(globMatch('Projekte/*/Daten', 'Projekte/Alpha/Daten'));
-    assert.ok(!globMatch('Projekte/*/Daten', 'Projekte/A/B/Daten'));
-    assert.ok(globMatch('Projekte/**', 'Projekte/A/B'));
+    assert.ok(globMatch('**/Data', 'Data'));
+    assert.ok(globMatch('**/Data', 'a/b/Data'));
+    assert.ok(globMatch('Projects/*/Data', 'Projects/Alpha/Data'));
+    assert.ok(!globMatch('Projects/*/Data', 'Projects/A/B/Data'));
+    assert.ok(globMatch('Projects/**', 'Projects/A/B'));
     assert.ok(globMatch('a.b', 'a.b'));
     assert.ok(!globMatch('a.b', 'aXb'));
   });
@@ -38,44 +38,44 @@ describe('pathInfo', () => {
     assert.equal(p.relativePath, '');
   });
   it('windows style paths, case-insensitive', () => {
-    const p = buildPathInfo('/c:/Users/Nico/Proj/Daten', '/C:/Users/Nico/Proj');
-    assert.deepEqual(p.segments, ['Daten', 'Proj']);
-    const q = buildPathInfo('C:\\Users\\Nico\\Daten');
-    assert.deepEqual(q.segments, ['Daten', 'Nico', 'Users']);
+    const p = buildPathInfo('/c:/Users/Nico/Proj/Data', '/C:/Users/Nico/Proj');
+    assert.deepEqual(p.segments, ['Data', 'Proj']);
+    const q = buildPathInfo('C:\\Users\\Nico\\Data');
+    assert.deepEqual(q.segments, ['Data', 'Nico', 'Users']);
     assert.equal(q.workspaceName, '');
   });
   it('outside workspace', () => {
-    const p = buildPathInfo('/other/Daten', '/ws');
-    assert.deepEqual(p.segments, ['Daten', 'other']);
+    const p = buildPathInfo('/other/Data', '/ws');
+    assert.deepEqual(p.segments, ['Data', 'other']);
   });
 });
 
 describe('rules', () => {
-  const info = buildPathInfo('/ws/Projekte/Alpha/Daten', '/ws');
+  const info = buildPathInfo('/ws/Projects/Alpha/Data', '/ws');
   it('first matching rule wins', () => {
     const rules: Rule[] = [
-      { folder: 'Bilder', template: 'img' },
-      { folder: 'daten', template: 'first' },
-      { folder: 'Daten', template: 'second' },
+      { folder: 'Images', template: 'img' },
+      { folder: 'data', template: 'first' },
+      { folder: 'Data', template: 'second' },
     ];
     assert.equal(findRule(rules, info)?.rule.template, 'first');
     assert.equal(findRule(rules, info)?.index, 1);
   });
   it('all conditions must match', () => {
-    assert.equal(findRule([{ folder: 'Daten', path: 'Andere/**', template: 'x' }], info), undefined);
-    assert.equal(findRule([{ folder: 'Daten', path: 'Projekte/*/Daten', template: 'x' }], info)?.rule.template, 'x');
+    assert.equal(findRule([{ folder: 'Data', path: 'Other/**', template: 'x' }], info), undefined);
+    assert.equal(findRule([{ folder: 'Data', path: 'Projects/*/Data', template: 'x' }], info)?.rule.template, 'x');
     assert.equal(findRule([{ workspace: 'ws', template: 'w' }], info)?.rule.template, 'w');
   });
   it('case sensitivity', () => {
-    assert.equal(findRule([{ folder: 'daten', caseSensitive: true, template: 'x' }], info), undefined);
+    assert.equal(findRule([{ folder: 'data', caseSensitive: true, template: 'x' }], info), undefined);
   });
   it('regex captures', () => {
-    const m = findRule([{ regex: '^Projekte/(?<p>[^/]+)', template: 'x' }], info);
+    const m = findRule([{ regex: '^Projects/(?<p>[^/]+)', template: 'x' }], info);
     assert.equal(m?.match?.groups?.p, 'Alpha');
     assert.throws(() => findRule([{ regex: '(', template: 'x' }], info), RuleError);
   });
   it('rule without condition is a catch-all; invalid entries are skipped', () => {
-    const rules = [null, { folder: 'Daten' }, { template: 'all' }] as unknown as Rule[];
+    const rules = [null, { folder: 'Data' }, { template: 'all' }] as unknown as Rule[];
     assert.equal(findRule(rules, info)?.rule.template, 'all');
     assert.equal(findRule(undefined, info), undefined);
   });

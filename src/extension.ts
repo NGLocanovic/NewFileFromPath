@@ -58,7 +58,7 @@ async function resolveFolder(uri: vscode.Uri | undefined): Promise<vscode.Uri | 
       canSelectFiles: false,
       canSelectFolders: true,
       canSelectMany: false,
-      openLabel: 'Ordner wählen',
+      openLabel: 'Select folder',
     });
     return picked?.[0];
   }
@@ -98,7 +98,7 @@ async function createFile(uri: vscode.Uri | undefined): Promise<void> {
         ...cfg.get<string[]>('defaultTemplateChoices', []),
       ].filter((t) => typeof t === 'string' && t.length > 0);
   if (templates.length === 0) {
-    throw new Error('Keine Vorlage konfiguriert (newFileFromPath.defaultTemplate).');
+    throw new Error('No template configured (newFileFromPath.defaultTemplate).');
   }
 
   const ctx: TemplateContext = {
@@ -128,7 +128,7 @@ async function createFile(uri: vscode.Uri | undefined): Promise<void> {
       }),
     );
     const picked = await vscode.window.showQuickPick(items, {
-      placeHolder: rule?.name ? `Vorlage wählen (${rule.name})` : 'Vorlage wählen',
+      placeHolder: rule?.name ? `Select a template (${rule.name})` : 'Select a template',
       matchOnDescription: true,
     });
     if (!picked) {
@@ -143,8 +143,8 @@ async function createFile(uri: vscode.Uri | undefined): Promise<void> {
   if (cfg.get<boolean>('askForName', true)) {
     const selection = rendered.selection ?? defaultSelection(name);
     const input = await vscode.window.showInputBox({
-      title: 'Neue Datei aus Pfad',
-      prompt: `In ${vscode.workspace.asRelativePath(folder, true)} · Vorlage: ${template}`,
+      title: 'New File from Path',
+      prompt: `In ${vscode.workspace.asRelativePath(folder, true)} · Template: ${template}`,
       value: name,
       valueSelection: selection,
       validateInput: async (value) => {
@@ -153,7 +153,7 @@ async function createFile(uri: vscode.Uri | undefined): Promise<void> {
           return err;
         }
         if (await exists(fileUri(folder, value))) {
-          return { message: `"${value}" existiert bereits.`, severity: vscode.InputBoxValidationSeverity.Error };
+          return { message: `"${value}" already exists.`, severity: vscode.InputBoxValidationSeverity.Error };
         }
         return undefined;
       },
@@ -171,7 +171,7 @@ async function createFile(uri: vscode.Uri | undefined): Promise<void> {
 
   const target = fileUri(folder, name);
   if (await exists(target)) {
-    throw new Error(`"${name}" existiert bereits.`);
+    throw new Error(`"${name}" already exists.`);
   }
 
   const contentTemplate = rule?.content ?? cfg.get<string>('defaultContent', '');
@@ -195,7 +195,7 @@ async function renderFreeName(template: string, ctx: TemplateContext, folder: vs
     result = render(template, ctx);
   } catch (e) {
     if (e instanceof TemplateError) {
-      throw new Error(`Fehler in Vorlage "${template}": ${e.message}`);
+      throw new Error(`Error in template "${template}": ${e.message}`);
     }
     throw e;
   }

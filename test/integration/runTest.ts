@@ -6,7 +6,7 @@ import { runTests } from '@vscode/test-electron';
 async function main(): Promise<void> {
   const root = path.resolve(__dirname, '../../..');
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), 'nffp-ws-'));
-  fs.mkdirSync(path.join(ws, 'Projekte', 'Alpha', 'Daten'), { recursive: true });
+  fs.mkdirSync(path.join(ws, 'Projects', 'Alpha', 'Data'), { recursive: true });
   fs.mkdirSync(path.join(ws, '.vscode'));
   fs.writeFileSync(
     path.join(ws, '.vscode', 'settings.json'),
@@ -15,9 +15,9 @@ async function main(): Promise<void> {
       'newFileFromPath.defaultTemplate': 'default_{folder}.txt',
       'newFileFromPath.rules': [
         {
-          folder: 'Daten',
+          folder: 'Data',
           template: '{path:1..0:-}_{counter:2}.csv',
-          content: 'erstellt in {relpath:/}',
+          content: 'created in {relpath:/}',
         },
       ],
     }),

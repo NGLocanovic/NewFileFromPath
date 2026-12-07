@@ -1,10 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+- Everything (UI, settings, messages, documentation) is now in English.
+
 ## 0.2.0
 
-- Alle Einstellungen mit vielen Beispielen, IntelliSense-Vorschlägen und Regel-Snippets.
-- Neue Einstellung `newFileFromPath.defaultTemplateChoices` für mehrere Standardvorlagen.
+- All settings come with many examples, IntelliSense suggestions and rule snippets.
+- New setting `newFileFromPath.defaultTemplateChoices` for several default templates.
 
 ## 0.1.0
 
-- Erste Version: Kontextmenü „Neue Datei aus Pfad…“, Regeln, Vorlagen, Platzhalter für Ordner/Pfad/Datum/Zähler/Hash/ID/UUID, Umwandlungen, Anfangsinhalt.
+- First version: context menu "New File from Path…", rules, templates, placeholders for folder/path/date/counter/hash/ID/UUID, transforms, initial content.

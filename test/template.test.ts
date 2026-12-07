@@ -13,15 +13,15 @@ import {
 const NOW = new Date(2026, 2, 5, 14, 7, 9, 42);
 
 function ctx(
-  folder = '/home/nico/ws/Projekte/Alpha/Daten',
-  ws = '/home/nico/ws',
+  folder = '/home/user/ws/Projects/Alpha/Data',
+  ws = '/home/user/ws',
   extra: Partial<TemplateContext> = {},
 ): TemplateContext {
   let seed = 0;
   return {
     path: buildPathInfo(folder, ws),
     now: NOW,
-    locale: 'de',
+    locale: 'en',
     random: () => ((seed++ * 7) % 16) / 16,
     ...extra,
   };
@@ -31,59 +31,59 @@ const r = (t: string, c = ctx()) => render(t, c).text;
 
 describe('folder placeholders', () => {
   it('{folder} and numeric levels', () => {
-    assert.equal(r('{folder}'), 'Daten');
-    assert.equal(r('{folder:0}'), 'Daten');
+    assert.equal(r('{folder}'), 'Data');
+    assert.equal(r('{folder:0}'), 'Data');
     assert.equal(r('{folder:1}'), 'Alpha');
-    assert.equal(r('{folder:2}'), 'Projekte');
+    assert.equal(r('{folder:2}'), 'Projects');
     assert.equal(r('{folder:3}'), 'ws');
     assert.equal(r('{folder:4}'), '');
   });
   it('aliases parent / grandparent', () => {
-    assert.equal(r('{parent}-{grandparent}'), 'Alpha-Projekte');
+    assert.equal(r('{parent}-{grandparent}'), 'Alpha-Projects');
   });
   it('negative indexes count from the top', () => {
     assert.equal(r('{folder:-1}'), 'ws');
-    assert.equal(r('{folder:-2}'), 'Projekte');
+    assert.equal(r('{folder:-2}'), 'Projects');
   });
   it('{root:n} counts down from the workspace folder', () => {
     assert.equal(r('{root}'), 'ws');
-    assert.equal(r('{root:1}'), 'Projekte');
+    assert.equal(r('{root:1}'), 'Projects');
     assert.equal(r('{root:2}'), 'Alpha');
     assert.equal(r('{root:9}'), '');
   });
   it('{workspace}, {relpath}, {depth}', () => {
     assert.equal(r('{workspace}'), 'ws');
-    assert.equal(r('{relpath}'), 'Projekte_Alpha_Daten');
-    assert.equal(r('{relpath:-}'), 'Projekte-Alpha-Daten');
+    assert.equal(r('{relpath}'), 'Projects_Alpha_Data');
+    assert.equal(r('{relpath:-}'), 'Projects-Alpha-Data');
     assert.equal(r('{depth}'), '3');
   });
 });
 
 describe('{path} ranges', () => {
   it('default = whole path from the top with default separator', () => {
-    assert.equal(r('{path}'), 'ws_Projekte_Alpha_Daten');
-    assert.equal(r('{path}', ctx(undefined, undefined, { pathSeparator: '.' })), 'ws.Projekte.Alpha.Daten');
+    assert.equal(r('{path}'), 'ws_Projects_Alpha_Data');
+    assert.equal(r('{path}', ctx(undefined, undefined, { pathSeparator: '.' })), 'ws.Projects.Alpha.Data');
   });
   it('top-down range', () => {
-    assert.equal(r('{path:2..0}'), 'Projekte_Alpha_Daten');
-    assert.equal(r('{path:1..0:-}'), 'Alpha-Daten');
+    assert.equal(r('{path:2..0}'), 'Projects_Alpha_Data');
+    assert.equal(r('{path:1..0:-}'), 'Alpha-Data');
   });
   it('bottom-up range', () => {
-    assert.equal(r('{path:0..2: }'), 'Daten Alpha Projekte');
+    assert.equal(r('{path:0..2: }'), 'Data Alpha Projects');
   });
   it('open ends and negative indexes', () => {
-    assert.equal(r('{path:..1}'), 'ws_Projekte_Alpha');
-    assert.equal(r('{path:2..}'), 'Projekte_Alpha_Daten');
-    assert.equal(r('{path:-2..0}'), 'Projekte_Alpha_Daten');
-    assert.equal(r('{path:-2..1}'), 'Projekte_Alpha');
+    assert.equal(r('{path:..1}'), 'ws_Projects_Alpha');
+    assert.equal(r('{path:2..}'), 'Projects_Alpha_Data');
+    assert.equal(r('{path:-2..0}'), 'Projects_Alpha_Data');
+    assert.equal(r('{path:-2..1}'), 'Projects_Alpha');
   });
   it('single index and clamping', () => {
     assert.equal(r('{path:1}'), 'Alpha');
-    assert.equal(r('{path:10..0}'), 'ws_Projekte_Alpha_Daten');
+    assert.equal(r('{path:10..0}'), 'ws_Projects_Alpha_Data');
     assert.equal(r('{path:10..8}'), '');
   });
   it('separator may create sub folders', () => {
-    assert.equal(r('{path:1..0:/}'), 'Alpha/Daten');
+    assert.equal(r('{path:1..0:/}'), 'Alpha/Data');
   });
 });
 
@@ -96,13 +96,13 @@ describe('date placeholders', () => {
     assert.equal(r('{date:Q}'), '1');
   });
   it('literal text in brackets', () => {
-    assert.equal(r('{date:[KW]WW}'), 'KW10');
+    assert.equal(r('{date:[W]WW}'), 'W10');
     assert.equal(r('{date:YYYY-[Q]Q}'), '2026-Q1');
   });
   it('names in the configured locale', () => {
-    assert.equal(r('{date:dddd, D. MMMM}'), 'Donnerstag, 5. März');
-    assert.equal(r('{date:dddd MMMM}', ctx(undefined, undefined, { locale: 'en' })), 'Thursday March');
-    assert.equal(r('{date:dd}'), 'Do');
+    assert.equal(r('{date:dddd, D MMMM}'), 'Thursday, 5 March');
+    assert.equal(r('{date:dddd MMMM}', ctx(undefined, undefined, { locale: 'fr' })), 'jeudi mars');
+    assert.equal(r('{date:dd}'), 'Th');
   });
   it('day of year and iso week', () => {
     assert.equal(r('{date:DDDD}'), '064');
@@ -147,22 +147,23 @@ describe('counter and unique values', () => {
 });
 
 describe('transforms', () => {
-  const c = ctx('/x/ws/Meine Kunden/Müller GmbH', '/x/ws');
+  const c = ctx('/x/ws/My Clients/Café Ltd', '/x/ws');
   it('case transforms', () => {
-    assert.equal(r('{folder|upper}', c), 'MÜLLER GMBH');
-    assert.equal(r('{folder|lower}', c), 'müller gmbh');
-    assert.equal(r('{folder:1|snake}', c), 'meine_kunden');
-    assert.equal(r('{folder:1|kebab}', c), 'meine-kunden');
-    assert.equal(r('{folder:1|camel}', c), 'meineKunden');
-    assert.equal(r('{folder:1|pascal}', c), 'MeineKunden');
-    assert.equal(r('{folder|slug}', c), 'mueller-gmbh');
-    assert.equal(r('{folder|title}', ctx('/x/ws/hallo welt', '/x/ws')), 'Hallo Welt');
+    assert.equal(r('{folder|upper}', c), 'CAFÉ LTD');
+    assert.equal(r('{folder|lower}', c), 'café ltd');
+    assert.equal(r('{folder:1|snake}', c), 'my_clients');
+    assert.equal(r('{folder:1|kebab}', c), 'my-clients');
+    assert.equal(r('{folder:1|camel}', c), 'myClients');
+    assert.equal(r('{folder:1|pascal}', c), 'MyClients');
+    assert.equal(r('{folder|slug}', c), 'cafe-ltd');
+    assert.equal(r('{folder|slug}', ctx('/x/ws/Zürich Café', '/x/ws')), 'zuerich-cafe');
+    assert.equal(r('{folder|title}', ctx('/x/ws/hello world', '/x/ws')), 'Hello World');
   });
   it('chained transforms with arguments', () => {
-    assert.equal(r('{folder|first:3|upper}', c), 'MÜL');
-    assert.equal(r('{folder|last:4}', c), 'GmbH');
-    assert.equal(r('{folder|replace: :-}', c), 'Müller-GmbH');
-    assert.equal(r('{folder|nospace}', c), 'MüllerGmbH');
+    assert.equal(r('{folder|first:3|upper}', c), 'CAF');
+    assert.equal(r('{folder|last:3}', c), 'Ltd');
+    assert.equal(r('{folder|replace: :-}', c), 'Café-Ltd');
+    assert.equal(r('{folder|nospace}', c), 'CaféLtd');
     assert.equal(r('{folder:5|default:none}', c), 'none');
     assert.equal(r('{counter|pad:4}', c), '0001');
   });
@@ -170,8 +171,8 @@ describe('transforms', () => {
 
 describe('other placeholders and syntax', () => {
   it('regex match groups', () => {
-    const m = 'Projekte/Alpha/Daten'.match(/^Projekte\/(?<proj>[^/]+)/);
-    assert.equal(r('{match:proj}-{match:1}-{match}', ctx(undefined, undefined, { match: m })), 'Alpha-Alpha-Projekte_Alpha');
+    const m = 'Projects/Alpha/Data'.match(/^Projects\/(?<proj>[^/]+)/);
+    assert.equal(r('{match:proj}-{match:1}-{match}', ctx(undefined, undefined, { match: m })), 'Alpha-Alpha-Projects_Alpha');
     assert.equal(r('{match:1}'), '');
   });
   it('env and user', () => {
@@ -180,12 +181,12 @@ describe('other placeholders and syntax', () => {
     assert.equal(r('{env:MISSING}', c), '');
   });
   it('{select} sets the input box selection', () => {
-    const res = render('{date}_{select:Titel}.md', ctx());
-    assert.equal(res.text, '2026-03-05_Titel.md');
+    const res = render('{date}_{select:Title}.md', ctx());
+    assert.equal(res.text, '2026-03-05_Title.md');
     assert.deepEqual(res.selection, [11, 16]);
   });
   it('escaped braces', () => {
-    assert.equal(r('{{folder}} {folder}'), '{folder} Daten');
+    assert.equal(r('{{folder}} {folder}'), '{folder} Data');
   });
   it('errors', () => {
     assert.throws(() => r('{nope}'), TemplateError);
@@ -197,7 +198,7 @@ describe('other placeholders and syntax', () => {
     assert.throws(() => r('{date+1x}'), TemplateError);
   });
   it('full example', () => {
-    assert.equal(r('{date:YYYY-MM-DD}_{path:1..0:-}_{counter:2}.csv'), '2026-03-05_Alpha-Daten_01.csv');
+    assert.equal(r('{date:YYYY-MM-DD}_{path:1..0:-}_{counter:2}.csv'), '2026-03-05_Alpha-Data_01.csv');
   });
 });
 

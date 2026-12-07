@@ -4,9 +4,9 @@ import { PathInfo } from './pathInfo';
 export interface Rule {
   /** Optional display name, shown in the template picker. */
   name?: string;
-  /** Glob on the name of the clicked folder, e.g. "Daten" or "Daten*" or "{Daten,Data}". */
+  /** Glob on the name of the clicked folder, e.g. "Data" or "Data*" or "{Data,Files}". */
   folder?: string;
-  /** Glob on the path relative to the workspace folder, e.g. "Projekte/*\/Daten" or "**\/Daten". */
+  /** Glob on the path relative to the workspace folder, e.g. "Projects/*\/Data" or "**\/Data". */
   path?: string;
   /** Regular expression on the path relative to the workspace folder. Captures are available as {match:N}. */
   regex?: string;
@@ -46,7 +46,7 @@ export function matchRule(rule: Rule, info: PathInfo): RegExpMatchArray | null |
     try {
       re = new RegExp(rule.regex, cs ? 'u' : 'iu');
     } catch (e) {
-      throw new RuleError(`Ungültiger regulärer Ausdruck "${rule.regex}": ${(e as Error).message}`);
+      throw new RuleError(`Invalid regular expression "${rule.regex}": ${(e as Error).message}`);
     }
     const m = info.relativePath.match(re);
     return m ?? false;

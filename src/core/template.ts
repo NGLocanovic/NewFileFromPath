@@ -88,14 +88,14 @@ function applyTransform(value: string, spec: string): string {
     case 'replace': return value.split(args[0] ?? '').join(args[1] ?? '');
     case 'default': return value === '' ? args.join(':') : value;
     default:
-      throw new TemplateError(`Unbekannte Umwandlung "|${name}"`);
+      throw new TemplateError(`Unknown transform "|${name}"`);
   }
 }
 
 function toInt(raw: string | undefined, what: string): number {
   const n = Number(raw);
   if (raw === undefined || raw.trim() === '' || !Number.isInteger(n)) {
-    throw new TemplateError(`"${what}" erwartet eine ganze Zahl, erhalten: "${raw ?? ''}"`);
+    throw new TemplateError(`"${what}" expects an integer, got: "${raw ?? ''}"`);
   }
   return n;
 }
@@ -188,7 +188,7 @@ function evaluate(
   const lname = name.toLowerCase();
 
   if (modifier && lname !== 'date' && lname !== 'time') {
-    throw new TemplateError(`Offset "${modifier}" ist nur bei {date} und {time} erlaubt`);
+    throw new TemplateError(`Offset "${modifier}" is only allowed for {date} and {time}`);
   }
 
   switch (lname) {
@@ -257,7 +257,7 @@ function evaluate(
     }
     case 'env':
       if (!arg) {
-        throw new TemplateError('{env:NAME} braucht den Namen einer Umgebungsvariable');
+        throw new TemplateError('{env:NAME} requires the name of an environment variable');
       }
       return { value: sanitize(ctx.env?.[arg] ?? '') };
     case 'user':
@@ -266,7 +266,7 @@ function evaluate(
     case 'cursor':
       return { value: arg ?? '', select: true };
     default:
-      throw new TemplateError(`Unbekannter Platzhalter "{${name}}"`);
+      throw new TemplateError(`Unknown placeholder "{${name}}"`);
   }
 }
 
@@ -295,7 +295,7 @@ export function render(template: string, ctx: TemplateContext, options: RenderOp
       continue;
     }
     if (c === '}') {
-      throw new TemplateError(`Einzelnes "}" an Position ${i + 1} (für ein wörtliches "}" bitte "}}" schreiben)`);
+      throw new TemplateError(`Unmatched "}" at position ${i + 1} (write "}}" for a literal "}")`);
     }
     if (c !== '{') {
       text += c;
@@ -303,7 +303,7 @@ export function render(template: string, ctx: TemplateContext, options: RenderOp
     }
     const end = template.indexOf('}', i + 1);
     if (end === -1) {
-      throw new TemplateError(`Nicht geschlossener Platzhalter ab Position ${i + 1}`);
+      throw new TemplateError(`Unclosed placeholder starting at position ${i + 1}`);
     }
     const body = template.slice(i + 1, end);
     i = end;
@@ -314,7 +314,7 @@ export function render(template: string, ctx: TemplateContext, options: RenderOp
     const arg = colon === -1 ? undefined : head.slice(colon + 1);
     const nm = NAME_RE.exec(nameWithMod);
     if (!nm) {
-      throw new TemplateError(`Ungültiger Platzhalter "{${body}}"`);
+      throw new TemplateError(`Invalid placeholder "{${body}}"`);
     }
     const result = evaluate(nm[1], nm[2], arg, ctx, options, state);
     let value = result.value;
@@ -342,21 +342,21 @@ export function defaultSelection(fileName: string): [number, number] {
 /** Returns an error message if the name cannot be used as a (relative) file path, else undefined. */
 export function validateFileName(name: string): string | undefined {
   if (name.trim() === '') {
-    return 'Der Dateiname darf nicht leer sein.';
+    return 'The file name must not be empty.';
   }
   const parts = name.split(/[\\/]/);
   for (const part of parts) {
     if (part === '' || part === '.' || part === '..') {
-      return 'Ungültiger Pfadteil: leere Namen, "." und ".." sind nicht erlaubt.';
+      return 'Invalid path segment: empty names, "." and ".." are not allowed.';
     }
     if (/[<>:"|?*\u0000-\u001f]/.test(part)) {
-      return `Ungültiges Zeichen in "${part}" (nicht erlaubt: < > : " | ? *).`;
+      return `Invalid character in "${part}" (not allowed: < > : " | ? *).`;
     }
     if (/[ .]$/.test(part)) {
-      return `"${part}" darf nicht auf Leerzeichen oder Punkt enden.`;
+      return `"${part}" must not end with a space or a dot.`;
     }
     if (/^(con|prn|aux|nul|com\d|lpt\d)(\..*)?$/i.test(part)) {
-      return `"${part}" ist unter Windows ein reservierter Name.`;
+      return `"${part}" is a reserved name on Windows.`;
     }
   }
   return undefined;

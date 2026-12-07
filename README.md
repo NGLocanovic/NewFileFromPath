@@ -1,207 +1,207 @@
 # New File from Path
 
-Rechtsklick auf einen Ordner im Explorer → **„Neue Datei aus Pfad…“**. Die Extension schlägt einen Dateinamen vor, der aus dem Ordnerpfad, dem Datum, einem Zähler und weiteren Platzhaltern zusammengesetzt wird. Welche Vorlage verwendet wird, legst du in den Einstellungen fest, auch abhängig vom Ordner.
+Right-click a folder in the Explorer → **New File from Path…**. The extension proposes a file name built from the folder path, the date, a counter and other placeholders. You choose the template in the settings, and you can use a different one for each folder.
 
 ```
-Projekte/Alpha/Daten   ──Rechtsklick──▶   2026-12-07_Alpha-Daten_01.csv
+Projects/Alpha/Data   ──right-click──▶   2026-12-07_Alpha-Data_01.csv
 ```
 
-## Ablauf
+## How it works
 
-1. Rechtsklick auf einen Ordner im Explorer → **Neue Datei aus Pfad…** (geht auch über die Befehlspalette; dann wird der Ordner der aktiven Datei verwendet).
-2. Die erste passende **Regel** aus `newFileFromPath.rules` bestimmt die Vorlage. Passt keine, gilt `newFileFromPath.defaultTemplate`.
-3. Hat die Regel mehrere Vorlagen, erscheint eine Auswahlliste mit Vorschau.
-4. Der Name erscheint in einem Eingabefeld und kann noch angepasst werden. Der Name ohne Endung ist markiert, oder der mit `{select:…}` markierte Teil.
-5. Die Datei wird angelegt (fehlende Unterordner gleich mit) und geöffnet.
+1. Right-click a folder in the Explorer → **New File from Path…** (also available from the Command Palette, where it uses the folder of the active file).
+2. The first matching **rule** in `newFileFromPath.rules` picks the template. If no rule matches, `newFileFromPath.defaultTemplate` is used.
+3. If there are several templates, a picker with a preview of each name is shown.
+4. The name is shown in an input box so you can still change it. The name without its extension is pre-selected, or the part marked with `{select:…}`.
+5. The file is created (missing subfolders included) and opened.
 
-## Platzhalter
+## Placeholders
 
-Allgemeine Form: `{name[offset][:argument][|umwandlung[:arg]]...}`
+General form: `{name[offset][:argument][|transform[:arg]]...}`
 
-### Ordner und Pfad
+### Folders and path
 
-Die Ordner werden vom angeklickten Ordner aus **nach oben** durchnummeriert. Beispiel: Workspace `ws`, angeklickt `ws/Projekte/Alpha/Daten`:
+Folders are numbered **upwards** from the clicked folder. Example: workspace `ws`, clicked folder `ws/Projects/Alpha/Data`:
 
 | Index | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|
-| Ordner | `Daten` | `Alpha` | `Projekte` | `ws` |
-| negativ | -4 | -3 | -2 | -1 |
+| Folder | `Data` | `Alpha` | `Projects` | `ws` |
+| negative | -4 | -3 | -2 | -1 |
 
-Negative Indizes zählen von oben (Workspace-Ordner = `-1`). Außerhalb eines Workspaces endet die Liste beim obersten Ordner unterhalb des Laufwerks.
+Negative indexes count from the top (workspace folder = `-1`). Outside a workspace, the list ends at the topmost folder below the drive.
 
-| Platzhalter | Ergebnis | Bedeutung |
+| Placeholder | Result | Meaning |
 |---|---|---|
-| `{folder}` | `Daten` | angeklickter Ordner (= `{folder:0}`) |
-| `{folder:1}` / `{parent}` | `Alpha` | übergeordneter Ordner |
-| `{folder:2}` / `{grandparent}` | `Projekte` | Ordner darüber |
-| `{folder:N}` | … | beliebig viele Ebenen nach oben, leer wenn es die Ebene nicht gibt |
-| `{folder:-1}` / `{root}` | `ws` | oberster Ordner (Workspace) |
-| `{root:1}` | `Projekte` | erste Ebene unterhalb des Workspace, `{root:2}` die zweite usw. |
-| `{path}` | `ws_Projekte_Alpha_Daten` | ganzer Pfad bis zur Wurzel |
-| `{path:2..0}` | `Projekte_Alpha_Daten` | Bereich von Ebene 2 bis 0 |
-| `{path:1..0:-}` | `Alpha-Daten` | Bereich mit eigenem Trennzeichen |
-| `{path:0..2: }` | `Daten Alpha Projekte` | umgekehrte Reihenfolge (von unten nach oben) |
-| `{path:..1}` | `ws_Projekte_Alpha` | offener Anfang = ab Wurzel |
-| `{path:2..}` | `Projekte_Alpha_Daten` | offenes Ende = bis zum angeklickten Ordner |
-| `{path:-2..0}` | `Projekte_Alpha_Daten` | ab erster Ebene unter dem Workspace |
-| `{path:1..0:/}` | `Alpha/Daten` | mit `/` entstehen Unterordner |
-| `{relpath}` | `Projekte_Alpha_Daten` | Pfad relativ zum Workspace (ohne Workspace-Namen), `{relpath:-}` mit eigenem Trenner |
-| `{workspace}` | `ws` | Name des Workspace-Ordners |
-| `{depth}` | `3` | Tiefe unterhalb des Workspace |
+| `{folder}` | `Data` | clicked folder (= `{folder:0}`) |
+| `{folder:1}` / `{parent}` | `Alpha` | parent folder |
+| `{folder:2}` / `{grandparent}` | `Projects` | the folder above that |
+| `{folder:N}` | … | any number of levels up; empty if that level does not exist |
+| `{folder:-1}` / `{root}` | `ws` | topmost folder (workspace) |
+| `{root:1}` | `Projects` | first level below the workspace, `{root:2}` the second, and so on |
+| `{path}` | `ws_Projects_Alpha_Data` | whole path up to the root |
+| `{path:2..0}` | `Projects_Alpha_Data` | range from level 2 to 0 |
+| `{path:1..0:-}` | `Alpha-Data` | range with a custom separator |
+| `{path:0..2: }` | `Data Alpha Projects` | reversed order (bottom to top) |
+| `{path:..1}` | `ws_Projects_Alpha` | open start = from the root |
+| `{path:2..}` | `Projects_Alpha_Data` | open end = down to the clicked folder |
+| `{path:-2..0}` | `Projects_Alpha_Data` | from the first level below the workspace |
+| `{path:1..0:/}` | `Alpha/Data` | `/` creates subfolders |
+| `{relpath}` | `Projects_Alpha_Data` | path relative to the workspace (without the workspace name); `{relpath:-}` with a custom separator |
+| `{workspace}` | `ws` | name of the workspace folder |
+| `{depth}` | `3` | depth below the workspace |
 
-Bereiche `A..B` laufen immer **von A nach B**. Ist A größer, ergibt das die natürliche Reihenfolge von oben nach unten. Indizes außerhalb des Pfads werden abgeschnitten. Das Standard-Trennzeichen stellst du mit `newFileFromPath.pathSeparator` ein (Standard `_`).
+Ranges `A..B` always run **from A to B**. If A is larger, you get the natural top-to-bottom order. Indexes outside the path are clipped. Set the default separator with `newFileFromPath.pathSeparator` (default `_`).
 
-### Datum und Uhrzeit
+### Date and time
 
-| Platzhalter | Beispiel | |
+| Placeholder | Example | |
 |---|---|---|
-| `{date}` | `2026-12-07` | Format aus `newFileFromPath.dateFormat` |
-| `{date:YYYYMMDD_HHmmss}` | `20261207_221005` | beliebiges Format |
-| `{time}` | `22-10` | Format aus `newFileFromPath.timeFormat` |
-| `{date+1d}` / `{date-2w:DD.MM.YYYY}` | `2026-12-08` | Offset: `y` Jahr, `M` Monat, `w` Woche, `d` Tag, `h` Stunde, `m` Minute, `s` Sekunde, verkettbar: `{date+1M-1d}` |
-| `{timestamp}` | `1796681405` | Unix-Zeit in Sekunden |
+| `{date}` | `2026-12-07` | format from `newFileFromPath.dateFormat` |
+| `{date:YYYYMMDD_HHmmss}` | `20261207_221005` | any format |
+| `{time}` | `22-10` | format from `newFileFromPath.timeFormat` |
+| `{date+1d}` / `{date-2w:DD.MM.YYYY}` | `2026-12-08` | offset: `y` year, `M` month, `w` week, `d` day, `h` hour, `m` minute, `s` second; can be chained: `{date+1M-1d}` |
+| `{timestamp}` | `1796681405` | Unix time in seconds |
 
-Formatkürzel (wie bei Moment.js / Day.js):
+Format tokens (as in Moment.js / Day.js):
 
-| Kürzel | Bedeutung | Beispiel |
+| Token | Meaning | Example |
 |---|---|---|
-| `YYYY` / `YY` | Jahr | `2026` / `26` |
-| `Q` | Quartal | `4` |
-| `MM` / `M` | Monat | `03` / `3` |
-| `MMMM` / `MMM` | Monatsname | `Dezember` / `Dez` |
-| `DD` / `D` | Tag | `07` / `7` |
-| `DDDD` / `DDD` | Tag im Jahr | `341` |
-| `dddd` / `ddd` / `dd` | Wochentag | `Montag` / `Mo` / `Mo` |
-| `d` / `E` | Wochentag als Zahl (So=0 / Mo=1…So=7) | `1` |
-| `WW` / `W` | ISO-Kalenderwoche | `50` |
-| `GGGG` | Jahr der ISO-Woche | `2026` |
-| `HH` / `H` | Stunde 0–23 | `09` / `9` |
-| `hh` / `h` | Stunde 1–12 | `09` |
+| `YYYY` / `YY` | year | `2026` / `26` |
+| `Q` | quarter | `4` |
+| `MM` / `M` | month | `03` / `3` |
+| `MMMM` / `MMM` | month name | `December` / `Dec` |
+| `DD` / `D` | day | `07` / `7` |
+| `DDDD` / `DDD` | day of year | `341` |
+| `dddd` / `ddd` / `dd` | weekday | `Monday` / `Mon` / `Mo` |
+| `d` / `E` | weekday number (Sun=0 / Mon=1…Sun=7) | `1` |
+| `WW` / `W` | ISO week | `50` |
+| `GGGG` | ISO week year | `2026` |
+| `HH` / `H` | hour 0–23 | `09` / `9` |
+| `hh` / `h` | hour 1–12 | `09` |
 | `A` / `a` | AM/PM | `PM` / `pm` |
-| `mm` / `m` | Minute | `05` |
-| `ss` / `s` | Sekunde | `07` |
-| `SSS` | Millisekunden | `042` |
-| `X` / `x` | Unix-Zeit (s / ms) | |
-| `[Text]` | wörtlicher Text | `{date:[KW]WW}` → `KW50` |
+| `mm` / `m` | minute | `05` |
+| `ss` / `s` | second | `07` |
+| `SSS` | milliseconds | `042` |
+| `X` / `x` | Unix time (s / ms) | |
+| `[text]` | literal text | `{date:[W]WW}` → `W50` |
 
-Die Sprache für Monats- und Tagesnamen kommt aus `newFileFromPath.locale` (leer = Sprache von VS Code).
+The language for month and weekday names comes from `newFileFromPath.locale` (empty = VS Code display language).
 
-> Hinweis: `:` ist in Windows-Dateinamen nicht erlaubt, also besser `HH-mm` oder `HHmm` statt `HH:mm`.
+> Note: `:` is not allowed in Windows file names, so use `HH-mm` or `HHmm` instead of `HH:mm`.
 
-### Zähler und eindeutige Werte
+### Counter and unique values
 
-| Platzhalter | Beispiel | Bedeutung |
+| Placeholder | Example | Meaning |
 |---|---|---|
-| `{counter}` | `1` | **nächste freie Nummer**: zählt ab 1 hoch, bis es den Dateinamen im Ordner noch nicht gibt |
-| `{counter:3}` | `001` | mit führenden Nullen auf 3 Stellen |
-| `{counter:2:0}` | `00` | Breite 2, Start bei 0 |
-| `{index}`, `{n}` | | andere Namen für `{counter}` |
-| `{hash}` / `{hash:4}` | `3fa9c01e` / `b71d` | zufälliger Hex-Wert (Standard 8 Zeichen) |
-| `{id}` / `{id:10}` | `k3x9qa` | zufällige Kleinbuchstaben und Ziffern (Standard 6 Zeichen) |
+| `{counter}` | `1` | **next free number**: counts up from 1 until no file with that name exists in the folder |
+| `{counter:3}` | `001` | padded with zeros to 3 digits |
+| `{counter:2:0}` | `00` | width 2, starting at 0 |
+| `{index}`, `{n}` | | aliases for `{counter}` |
+| `{hash}` / `{hash:4}` | `3fa9c01e` / `b71d` | random hex value (8 characters by default) |
+| `{id}` / `{id:10}` | `k3x9qa` | random lowercase letters and digits (6 characters by default) |
 | `{uuid}` | `0f8e…-4…` | UUID v4 |
 
-Der Zähler bezieht sich auf den kompletten Namen. `Daten_{date}_{counter:2}.csv` fängt also jeden Tag wieder bei `01` an.
+The counter applies to the complete name, so `Data_{date}_{counter:2}.csv` starts again at `01` every day.
 
-### Weitere Platzhalter
+### More placeholders
 
-| Platzhalter | Bedeutung |
+| Placeholder | Meaning |
 |---|---|
-| `{select:Titel}` | fügt `Titel` ein und **markiert** es im Eingabefeld, sodass du direkt lostippen kannst (`{cursor:…}` geht auch) |
-| `{match}`, `{match:1}`, `{match:name}` | Treffer bzw. Gruppen aus dem `regex` der Regel |
-| `{env:NAME}` | Umgebungsvariable |
-| `{user}` | Benutzername am Rechner |
-| `{{` / `}}` | wörtliche geschweifte Klammern |
+| `{select:Title}` | inserts `Title` and **pre-selects** it in the input box so you can type right away (`{cursor:…}` works too) |
+| `{match}`, `{match:1}`, `{match:name}` | whole match or groups from the rule's `regex` |
+| `{env:NAME}` | environment variable |
+| `{user}` | user name on this computer |
+| `{{` / `}}` | literal curly braces |
 
-### Umwandlungen
+### Transforms
 
-Mit `|` hinter jedem Platzhalter, beliebig verkettbar: `{folder:1|slug|upper}`
+Append with `|` after any placeholder; they can be chained: `{folder:1|slug|upper}`
 
-| Umwandlung | `Meine Kunden` → |
+| Transform | `My Clients` → |
 |---|---|
-| `upper` / `lower` | `MEINE KUNDEN` / `meine kunden` |
-| `capitalize` | erster Buchstabe groß |
-| `title` | `Meine Kunden` (jedes Wort groß) |
-| `slug` | `meine-kunden` (Umlaute → ae/oe/ue/ss) |
-| `snake` / `kebab` | `meine_kunden` / `meine-kunden` |
-| `camel` / `pascal` | `meineKunden` / `MeineKunden` |
-| `nospace` / `nospace:_` | `MeineKunden` / `Meine_Kunden` |
-| `first:N` / `last:N` | erste / letzte N Zeichen |
-| `replace:alt:neu` | Text ersetzen |
-| `pad:N` / `pad:N:x` | links auffüllen (Standard mit `0`) |
-| `default:Text` | Ersatztext, wenn der Wert leer ist |
-| `trim` | Leerzeichen am Rand entfernen |
+| `upper` / `lower` | `MY CLIENTS` / `my clients` |
+| `capitalize` | first letter upper case |
+| `title` | `My Clients` (every word capitalized) |
+| `slug` | `my-clients` (accents removed, umlauts transliterated) |
+| `snake` / `kebab` | `my_clients` / `my-clients` |
+| `camel` / `pascal` | `myClients` / `MyClients` |
+| `nospace` / `nospace:_` | `MyClients` / `My_Clients` |
+| `first:N` / `last:N` | first / last N characters |
+| `replace:old:new` | replace text |
+| `pad:N` / `pad:N:x` | pad on the left (with `0` by default) |
+| `default:text` | fallback text if the value is empty |
+| `trim` | remove surrounding whitespace |
 
-## Einstellungen
+## Settings
 
-| Einstellung | Standard | |
+| Setting | Default | |
 |---|---|---|
-| `newFileFromPath.defaultTemplate` | `{folder}_{date:YYYY-MM-DD}.md` | Vorlage, wenn keine Regel passt |
-| `newFileFromPath.defaultTemplateChoices` | `[]` | weitere Vorlagen zur Auswahl, wenn keine Regel passt |
-| `newFileFromPath.rules` | `[]` | Regeln, siehe unten |
-| `newFileFromPath.defaultContent` | `""` | Anfangsinhalt neuer Dateien |
-| `newFileFromPath.askForName` | `true` | Namen vor dem Anlegen bearbeiten |
-| `newFileFromPath.openAfterCreate` | `true` | Datei danach öffnen |
-| `newFileFromPath.dateFormat` | `YYYY-MM-DD` | Format für `{date}` |
-| `newFileFromPath.timeFormat` | `HH-mm` | Format für `{time}` |
-| `newFileFromPath.pathSeparator` | `_` | Trennzeichen für `{path}` / `{relpath}` |
-| `newFileFromPath.locale` | `""` | Sprache für Monats-/Tagesnamen |
+| `newFileFromPath.defaultTemplate` | `{folder}_{date:YYYY-MM-DD}.md` | template used when no rule matches |
+| `newFileFromPath.defaultTemplateChoices` | `[]` | more templates to choose from when no rule matches |
+| `newFileFromPath.rules` | `[]` | rules, see below |
+| `newFileFromPath.defaultContent` | `""` | initial content of new files |
+| `newFileFromPath.askForName` | `true` | edit the name before creating the file |
+| `newFileFromPath.openAfterCreate` | `true` | open the file afterwards |
+| `newFileFromPath.dateFormat` | `YYYY-MM-DD` | format for `{date}` |
+| `newFileFromPath.timeFormat` | `HH-mm` | format for `{time}` |
+| `newFileFromPath.pathSeparator` | `_` | separator for `{path}` / `{relpath}` |
+| `newFileFromPath.locale` | `""` | language for month and weekday names |
 
-Jede Einstellung zeigt in der Einstellungsoberfläche viele Beispiele. In der `settings.json` schlägt IntelliSense (Strg+Leertaste) Beispielwerte vor, und in `newFileFromPath.rules` gibt es fertige Regel-Vorlagen (Ordnername, Glob, Regex, mehrere Vorlagen, Anfangsinhalt, Datumsordner, Fallback …).
+Every setting shows many examples in the Settings UI. In `settings.json`, IntelliSense (Ctrl+Space) suggests example values, and `newFileFromPath.rules` offers ready-made rule snippets (folder name, glob, regex, several templates, initial content, date folders, fallback …).
 
-### Regeln
+### Rules
 
-Jede Regel hat eine oder mehrere Bedingungen und eine Vorlage. Die **erste passende Regel gewinnt**. Alle angegebenen Bedingungen müssen zutreffen, eine Regel ohne Bedingung passt immer und eignet sich daher als letzter Eintrag. Groß-/Kleinschreibung wird ignoriert, außer du setzt `"caseSensitive": true`.
+Each rule has one or more conditions and a template. The **first matching rule wins**. All conditions given in a rule must match; a rule without conditions always matches, so it works as the last entry. Matching is case-insensitive unless you set `"caseSensitive": true`.
 
-| Feld | Bedeutung |
+| Field | Meaning |
 |---|---|
-| `folder` | Glob auf den Ordnernamen: `Daten`, `Daten*`, `{Daten,Data}` |
-| `path` | Glob auf den Pfad relativ zum Workspace: `Projekte/*/Daten`, `**/Protokolle/**` |
-| `regex` | regulärer Ausdruck auf den relativen Pfad, Gruppen als `{match:…}` |
-| `workspace` | Glob auf den Workspace-Namen (Multi-Root) |
-| `template` | Vorlage oder Liste von Vorlagen |
-| `content` | Anfangsinhalt der Datei (gleiche Platzhalter) |
-| `name` | Anzeigename in der Auswahlliste |
+| `folder` | glob on the folder name: `Data`, `Data*`, `{Data,Files}` |
+| `path` | glob on the path relative to the workspace: `Projects/*/Data`, `**/Minutes/**` |
+| `regex` | regular expression on the relative path; groups as `{match:…}` |
+| `workspace` | glob on the workspace folder name (multi-root) |
+| `template` | template or list of templates |
+| `content` | initial file content (same placeholders) |
+| `name` | display name in the picker |
 
-Beispiel für die `settings.json`:
+Example `settings.json`:
 
 ```jsonc
 "newFileFromPath.defaultTemplate": "{folder}_{date:YYYY-MM-DD}.md",
 "newFileFromPath.rules": [
   {
-    // Ordner "Daten" → 2026-12-07_Alpha-Daten_01.csv
-    "folder": "Daten",
+    // Folder "Data" → 2026-12-07_Alpha-Data_01.csv
+    "folder": "Data",
     "template": "{date:YYYY-MM-DD}_{path:1..0:-}_{counter:2}.csv"
   },
   {
-    // Besprechungsprotokolle mit Auswahl und Kopfzeile
-    "name": "Protokolle",
-    "path": "**/Protokolle",
+    // Meeting minutes with a picker and a heading
+    "name": "Minutes",
+    "path": "**/Minutes",
     "template": [
-      "{date:YYYY-MM-DD}_Protokoll_{select:Thema}.md",
-      "{date:YYYY-[KW]WW}_Wochenrunde.md"
+      "{date:YYYY-MM-DD}_Minutes_{select:Topic}.md",
+      "{date:YYYY-[W]WW}_Weekly.md"
     ],
-    "content": "# Protokoll {date:DD.MM.YYYY} – {parent}\n\n"
+    "content": "# Minutes {date:YYYY-MM-DD} – {parent}\n\n"
   },
   {
-    // Kundenordner: Kunde aus dem Pfad über eine Regex-Gruppe
-    "regex": "^Kunden/(?<kunde>[^/]+)",
-    "template": "{match:kunde|slug}_{date:YYYYMMDD}_{hash:4}.txt"
+    // Client folders: client name from the path via a regex group
+    "regex": "^Clients/(?<client>[^/]+)",
+    "template": "{match:client|slug}_{date:YYYYMMDD}_{hash:4}.txt"
   },
   {
-    // Bilder: Zeitstempel mit Millisekunden
-    "folder": "{Bilder,Images}",
+    // Images: timestamp with milliseconds
+    "folder": "{Images,Photos}",
     "template": "IMG_{date:YYYYMMDD_HHmmss_SSS}.png"
   }
 ]
 ```
 
-## Entwicklung
+## Development
 
 ```bash
 npm install
-npm test                 # Unit-Tests (node:test)
-npm run test:integration # startet ein VS Code und testet das Anlegen von Dateien
-npm run package          # erzeugt new-file-from-path-<version>.vsix
+npm test                 # unit tests (node:test)
+npm run test:integration # launches VS Code and tests creating files
+npm run package          # builds new-file-from-path-<version>.vsix
 ```
 
-Installieren: in VS Code **Erweiterungen → … → Aus VSIX installieren…** oder `code --install-extension new-file-from-path-0.2.0.vsix`.
+Install: in VS Code **Extensions → … → Install from VSIX…** or `code --install-extension new-file-from-path-0.3.0.vsix`.
