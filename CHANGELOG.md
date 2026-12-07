@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+
+- Marketplace publisher set to `gass`.
+
 ## 0.3.1
 
 - Settings descriptions: every example and condition is now its own bullet point.

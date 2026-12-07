@@ -204,4 +204,4 @@ npm run test:integration # launches VS Code and tests creating files
 npm run package          # builds new-file-from-path-<version>.vsix
 ```
 
-Install: in VS Code **Extensions → … → Install from VSIX…** or `code --install-extension new-file-from-path-0.3.1.vsix`.
+Install: in VS Code **Extensions → … → Install from VSIX…** or `code --install-extension new-file-from-path-0.3.2.vsix`.
