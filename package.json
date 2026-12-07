@@ -2,7 +2,7 @@
   "name": "new-file-from-path",
   "displayName": "New File from Path",
   "description": "Right-click a folder to create a new file whose name is built from the folder path, the date, a counter and more, using configurable templates.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "publisher": "nglocanovic",
   "license": "MIT",
   "icon": "images/icon.png",
@@ -49,7 +49,7 @@
         "newFileFromPath.defaultTemplate": {
           "type": "string",
           "default": "{folder}_{date:YYYY-MM-DD}.md",
-          "markdownDescription": "File name template used when no rule in `#newFileFromPath.rules#` matches. More templates to choose from: `#newFileFromPath.defaultTemplateChoices#`.\n\n**Examples:**\n- `{folder}_{date:YYYY-MM-DD}.md` → `Data_2026-12-07.md`\n- `{date:YYYY-MM-DD}_{folder}_{counter:2}.txt` → `2026-12-07_Data_01.txt`\n- `{date:YYYYMMDD}_{path:1..0:-}.md` → `20261207_Alpha-Data.md`\n- `{date:YYYY-MM-DD}_{select:Title}.md` → `Title` is pre-selected so you can type over it\n- `{folder|slug}-{hash:6}.json` → `data-3fa9c0.json`\n- `{date:YYYY}/{date:MM}/{date:DD}_{folder}.md` → creates the subfolders `2026/12/`\n\n**Folders** (counted upwards from the clicked folder, example `ws/Projects/Alpha/Data`):\n- `{folder}` → `Data` · `{folder:1}` / `{parent}` → `Alpha` · `{folder:2}` / `{grandparent}` → `Projects`\n- `{folder:-1}` / `{root}` → `ws` (workspace) · `{root:1}` → `Projects` (first level below it)\n- `{path}` → `ws_Projects_Alpha_Data` · `{path:1..0}` → `Alpha_Data` · `{path:2..0:-}` → `Projects-Alpha-Data`\n- `{path:0..2: }` → `Data Alpha Projects` (reversed) · `{path:..1}` → from the root down to level 1 · `{path:1..0:/}` → subfolder `Alpha/Data`\n- `{relpath}` → `Projects_Alpha_Data` · `{workspace}` → `ws` · `{depth}` → `3`\n\n**Date** (Moment.js style tokens):\n- `{date}` → `2026-12-07` · `{date:DD.MM.YYYY}` → `07.12.2026` · `{date:YYYYMMDD_HHmmss}` → `20261207_221005`\n- `{date:YYYY-[W]WW}` → `2026-W50` · `{date:dddd}` → `Monday` · `{date:MMMM YYYY}` → `December 2026` · `{date:YYYY-[Q]Q}` → `2026-Q4`\n- `{date+1d}` → tomorrow · `{date-1w}` → one week ago · `{date+1M-1d}` · `{time}` → `22-10` · `{timestamp}`\n\n**Counter & unique values:**\n- `{counter}` → next free number `1`, `2`, … · `{counter:3}` → `001` · `{counter:2:0}` → starts at `00`\n- `{hash}` → `3fa9c01e` · `{hash:4}` → `b71d` · `{id}` → `k3x9qa` · `{uuid}`\n\n**Other:** `{select:Title}` (pre-selected in the input box) · `{user}` · `{env:NAME}` · `{match:1}` (regex group) · `{{` `}}` for literal braces\n\n**Transforms** with `|`: `{folder|upper}` → `DATA` · `{folder|lower}` · `{folder|slug}` · `{folder:1|snake}` · `{folder|camel}` · `{folder|pascal}` · `{folder|first:3}` → `Dat` · `{folder|replace:a:4}` · `{folder:5|default:none}`",
+          "markdownDescription": "File name template used when no rule in `#newFileFromPath.rules#` matches. More templates to choose from: `#newFileFromPath.defaultTemplateChoices#`.\n\n**Examples:**\n- `{folder}_{date:YYYY-MM-DD}.md` → `Data_2026-12-07.md`\n- `{date:YYYY-MM-DD}_{folder}_{counter:2}.txt` → `2026-12-07_Data_01.txt`\n- `{date:YYYYMMDD}_{path:1..0:-}.md` → `20261207_Alpha-Data.md`\n- `{date:YYYY-MM-DD}_{select:Title}.md` → `Title` is pre-selected so you can type over it\n- `{folder|slug}-{hash:6}.json` → `data-3fa9c0.json`\n- `{date:YYYY}/{date:MM}/{date:DD}_{folder}.md` → creates the subfolders `2026/12/`\n\n**Folders** (counted upwards from the clicked folder, example `ws/Projects/Alpha/Data`):\n- `{folder}` → `Data`\n- `{folder:1}` / `{parent}` → `Alpha`\n- `{folder:2}` / `{grandparent}` → `Projects`\n- `{folder:-1}` / `{root}` → `ws` (workspace)\n- `{root:1}` → `Projects` (first level below it)\n- `{path}` → `ws_Projects_Alpha_Data`\n- `{path:1..0}` → `Alpha_Data`\n- `{path:2..0:-}` → `Projects-Alpha-Data`\n- `{path:0..2: }` → `Data Alpha Projects` (reversed)\n- `{path:..1}` → from the root down to level 1\n- `{path:1..0:/}` → subfolder `Alpha/Data`\n- `{relpath}` → `Projects_Alpha_Data`\n- `{workspace}` → `ws`\n- `{depth}` → `3`\n\n**Date** (Moment.js style tokens):\n- `{date}` → `2026-12-07`\n- `{date:DD.MM.YYYY}` → `07.12.2026`\n- `{date:YYYYMMDD_HHmmss}` → `20261207_221005`\n- `{date:YYYY-[W]WW}` → `2026-W50`\n- `{date:dddd}` → `Monday`\n- `{date:MMMM YYYY}` → `December 2026`\n- `{date:YYYY-[Q]Q}` → `2026-Q4`\n- `{date+1d}` → tomorrow\n- `{date-1w}` → one week ago\n- `{date+1M-1d}`\n- `{time}` → `22-10`\n- `{timestamp}`\n\n**Counter & unique values:**\n- `{counter}` → next free number `1`, `2`, …\n- `{counter:3}` → `001`\n- `{counter:2:0}` → starts at `00`\n- `{hash}` → `3fa9c01e`\n- `{hash:4}` → `b71d`\n- `{id}` → `k3x9qa`\n- `{uuid}`\n\n**Other:**\n- `{select:Title}` (pre-selected in the input box)\n- `{user}`\n- `{env:NAME}`\n- `{match:1}` (regex group)\n- `{{` `}}` for literal braces\n\n**Transforms** (append with `|`, can be chained):\n- `{folder|upper}` → `DATA`\n- `{folder|lower}`\n- `{folder|slug}`\n- `{folder:1|snake}`\n- `{folder|camel}`\n- `{folder|pascal}`\n- `{folder|first:3}` → `Dat`\n- `{folder|replace:a:4}`\n- `{folder:5|default:none}`",
           "examples": [
             "{folder}_{date:YYYY-MM-DD}.md",
             "{date:YYYY-MM-DD}_{folder}_{counter:2}.txt",
@@ -79,7 +79,7 @@
         "newFileFromPath.rules": {
           "type": "array",
           "default": [],
-          "markdownDescription": "Rules that pick a template depending on the folder. The **first** matching rule wins; all conditions given in a rule must match. Matching is case-insensitive unless `\"caseSensitive\": true`. In settings.json, type `{` inside the list (or press Ctrl+Space) to insert ready-made **example rules**.\n\n**Conditions:**\n- `\"folder\": \"Data\"` – folder is named exactly *Data*\n- `\"folder\": \"Data*\"` – starts with *Data* · `\"folder\": \"{Data,Files}\"` – either of them · `\"folder\": \"20[0-9][0-9]\"` – year folders\n- `\"path\": \"Projects/*/Data\"` – *Data* directly inside a project folder · `\"path\": \"**/Minutes\"` – *Minutes* at any depth · `\"path\": \"Archive/**\"` – everything below *Archive*\n- `\"regex\": \"^Clients/(?<client>[^/]+)\"` – client name available as `{match:client}`\n- `\"workspace\": \"Work*\"` – only in certain workspace folders\n- no condition – always matches (use as the last entry for everything else)\n\n**Example:**\n```json\n[\n  { \"folder\": \"Data\", \"template\": \"{date:YYYY-MM-DD}_{parent}_{counter:2}.csv\" },\n  { \"name\": \"Minutes\", \"path\": \"**/Minutes\",\n    \"template\": [\"{date:YYYY-MM-DD}_Minutes_{select:Topic}.md\", \"{date:YYYY-[W]WW}_Weekly.md\"],\n    \"content\": \"# Minutes {date:YYYY-MM-DD} – {parent}\\n\\n\" },\n  { \"regex\": \"^Clients/(?<client>[^/]+)\", \"template\": \"{match:client|slug}_{date:YYYYMMDD}_{hash:4}.txt\" },\n  { \"folder\": \"{Images,Photos}\", \"template\": \"IMG_{date:YYYYMMDD_HHmmss}.png\" }\n]\n```",
+          "markdownDescription": "Rules that pick a template depending on the folder. The **first** matching rule wins; all conditions given in a rule must match. Matching is case-insensitive unless `\"caseSensitive\": true`. In settings.json, type `{` inside the list (or press Ctrl+Space) to insert ready-made **example rules**.\n\n**Conditions:**\n- `\"folder\": \"Data\"` – folder is named exactly *Data*\n- `\"folder\": \"Data*\"` – starts with *Data*\n- `\"folder\": \"{Data,Files}\"` – either of them\n- `\"folder\": \"20[0-9][0-9]\"` – year folders\n- `\"path\": \"Projects/*/Data\"` – *Data* directly inside a project folder\n- `\"path\": \"**/Minutes\"` – *Minutes* at any depth\n- `\"path\": \"Archive/**\"` – everything below *Archive*\n- `\"regex\": \"^Clients/(?<client>[^/]+)\"` – client name available as `{match:client}`\n- `\"workspace\": \"Work*\"` – only in certain workspace folders\n- no condition – always matches (use as the last entry for everything else)\n\n**Example:**\n```json\n[\n  { \"folder\": \"Data\", \"template\": \"{date:YYYY-MM-DD}_{parent}_{counter:2}.csv\" },\n  { \"name\": \"Minutes\", \"path\": \"**/Minutes\",\n    \"template\": [\"{date:YYYY-MM-DD}_Minutes_{select:Topic}.md\", \"{date:YYYY-[W]WW}_Weekly.md\"],\n    \"content\": \"# Minutes {date:YYYY-MM-DD} – {parent}\\n\\n\" },\n  { \"regex\": \"^Clients/(?<client>[^/]+)\", \"template\": \"{match:client|slug}_{date:YYYYMMDD}_{hash:4}.txt\" },\n  { \"folder\": \"{Images,Photos}\", \"template\": \"IMG_{date:YYYYMMDD_HHmmss}.png\" }\n]\n```",
           "items": {
             "type": "object",
             "required": [
@@ -98,7 +98,7 @@
               },
               "folder": {
                 "type": "string",
-                "markdownDescription": "Glob on the name of the clicked folder.\n\nExamples: `Data` · `Data*` · `*_Export` · `{Data,Files}` · `20[0-9][0-9]` · `?? Clients`",
+                "markdownDescription": "Glob on the name of the clicked folder.\n\nExamples:\n\n- `Data`\n- `Data*`\n- `*_Export`\n- `{Data,Files}`\n- `20[0-9][0-9]`\n- `?? Clients`",
                 "examples": [
                   "Data",
                   "Data*",
@@ -110,7 +110,7 @@
               },
               "path": {
                 "type": "string",
-                "markdownDescription": "Glob on the path relative to the workspace folder (`/` as separator). `*` = one folder name, `**` = any number of levels.\n\nExamples: `Projects/*/Data` · `**/Data` · `Archive/**` · `Clients/*` · `docs/{en,fr}/**`",
+                "markdownDescription": "Glob on the path relative to the workspace folder (`/` as separator). `*` = one folder name, `**` = any number of levels.\n\nExamples:\n\n- `Projects/*/Data`\n- `**/Data`\n- `Archive/**`\n- `Clients/*`\n- `docs/{en,fr}/**`",
                 "examples": [
                   "Projects/*/Data",
                   "**/Data",
@@ -132,7 +132,7 @@
               },
               "workspace": {
                 "type": "string",
-                "markdownDescription": "Glob on the name of the workspace folder (for multi-root workspaces).\n\nExamples: `Work*` · `{private,notes}`",
+                "markdownDescription": "Glob on the name of the workspace folder (for multi-root workspaces).\n\nExamples:\n\n- `Work*`\n- `{private,notes}`",
                 "examples": [
                   "Work*",
                   "{private,notes}"
@@ -146,7 +146,7 @@
                 "items": {
                   "type": "string"
                 },
-                "markdownDescription": "File name template, or a list of templates (a picker is shown when creating the file).\n\nExamples:\n- `{date:YYYY-MM-DD}_{folder}_{counter:2}.csv`\n- `{date:YYYYMMDD}_{path:1..0:-}.md`\n- `{date:YYYY-MM-DD}_{select:Topic}.md`\n- `{match:client|slug}_{hash:4}.txt`\n- `[\"{date}_{select:Title}.md\", \"{folder}_{counter:3}.md\"]`\n\n**Folders** (counted upwards from the clicked folder, example `ws/Projects/Alpha/Data`):\n- `{folder}` → `Data` · `{folder:1}` / `{parent}` → `Alpha` · `{folder:2}` / `{grandparent}` → `Projects`\n- `{folder:-1}` / `{root}` → `ws` (workspace) · `{root:1}` → `Projects` (first level below it)\n- `{path}` → `ws_Projects_Alpha_Data` · `{path:1..0}` → `Alpha_Data` · `{path:2..0:-}` → `Projects-Alpha-Data`\n- `{path:0..2: }` → `Data Alpha Projects` (reversed) · `{path:..1}` → from the root down to level 1 · `{path:1..0:/}` → subfolder `Alpha/Data`\n- `{relpath}` → `Projects_Alpha_Data` · `{workspace}` → `ws` · `{depth}` → `3`\n\n**Date** (Moment.js style tokens):\n- `{date}` → `2026-12-07` · `{date:DD.MM.YYYY}` → `07.12.2026` · `{date:YYYYMMDD_HHmmss}` → `20261207_221005`\n- `{date:YYYY-[W]WW}` → `2026-W50` · `{date:dddd}` → `Monday` · `{date:MMMM YYYY}` → `December 2026` · `{date:YYYY-[Q]Q}` → `2026-Q4`\n- `{date+1d}` → tomorrow · `{date-1w}` → one week ago · `{date+1M-1d}` · `{time}` → `22-10` · `{timestamp}`\n\n**Counter & unique values:**\n- `{counter}` → next free number `1`, `2`, … · `{counter:3}` → `001` · `{counter:2:0}` → starts at `00`\n- `{hash}` → `3fa9c01e` · `{hash:4}` → `b71d` · `{id}` → `k3x9qa` · `{uuid}`\n\n**Other:** `{select:Title}` (pre-selected in the input box) · `{user}` · `{env:NAME}` · `{match:1}` (regex group) · `{{` `}}` for literal braces\n\n**Transforms** with `|`: `{folder|upper}` → `DATA` · `{folder|lower}` · `{folder|slug}` · `{folder:1|snake}` · `{folder|camel}` · `{folder|pascal}` · `{folder|first:3}` → `Dat` · `{folder|replace:a:4}` · `{folder:5|default:none}`",
+                "markdownDescription": "File name template, or a list of templates (a picker is shown when creating the file).\n\nExamples:\n- `{date:YYYY-MM-DD}_{folder}_{counter:2}.csv`\n- `{date:YYYYMMDD}_{path:1..0:-}.md`\n- `{date:YYYY-MM-DD}_{select:Topic}.md`\n- `{match:client|slug}_{hash:4}.txt`\n- `[\"{date}_{select:Title}.md\", \"{folder}_{counter:3}.md\"]`\n\n**Folders** (counted upwards from the clicked folder, example `ws/Projects/Alpha/Data`):\n- `{folder}` → `Data`\n- `{folder:1}` / `{parent}` → `Alpha`\n- `{folder:2}` / `{grandparent}` → `Projects`\n- `{folder:-1}` / `{root}` → `ws` (workspace)\n- `{root:1}` → `Projects` (first level below it)\n- `{path}` → `ws_Projects_Alpha_Data`\n- `{path:1..0}` → `Alpha_Data`\n- `{path:2..0:-}` → `Projects-Alpha-Data`\n- `{path:0..2: }` → `Data Alpha Projects` (reversed)\n- `{path:..1}` → from the root down to level 1\n- `{path:1..0:/}` → subfolder `Alpha/Data`\n- `{relpath}` → `Projects_Alpha_Data`\n- `{workspace}` → `ws`\n- `{depth}` → `3`\n\n**Date** (Moment.js style tokens):\n- `{date}` → `2026-12-07`\n- `{date:DD.MM.YYYY}` → `07.12.2026`\n- `{date:YYYYMMDD_HHmmss}` → `20261207_221005`\n- `{date:YYYY-[W]WW}` → `2026-W50`\n- `{date:dddd}` → `Monday`\n- `{date:MMMM YYYY}` → `December 2026`\n- `{date:YYYY-[Q]Q}` → `2026-Q4`\n- `{date+1d}` → tomorrow\n- `{date-1w}` → one week ago\n- `{date+1M-1d}`\n- `{time}` → `22-10`\n- `{timestamp}`\n\n**Counter & unique values:**\n- `{counter}` → next free number `1`, `2`, …\n- `{counter:3}` → `001`\n- `{counter:2:0}` → starts at `00`\n- `{hash}` → `3fa9c01e`\n- `{hash:4}` → `b71d`\n- `{id}` → `k3x9qa`\n- `{uuid}`\n\n**Other:**\n- `{select:Title}` (pre-selected in the input box)\n- `{user}`\n- `{env:NAME}`\n- `{match:1}` (regex group)\n- `{{` `}}` for literal braces\n\n**Transforms** (append with `|`, can be chained):\n- `{folder|upper}` → `DATA`\n- `{folder|lower}`\n- `{folder|slug}`\n- `{folder:1|snake}`\n- `{folder|camel}`\n- `{folder|pascal}`\n- `{folder|first:3}` → `Dat`\n- `{folder|replace:a:4}`\n- `{folder:5|default:none}`",
                 "examples": [
                   "{date:YYYY-MM-DD}_{folder}_{counter:2}.csv",
                   "{date:YYYYMMDD}_{path:1..0:-}.md",
@@ -321,7 +321,7 @@
         "newFileFromPath.dateFormat": {
           "type": "string",
           "default": "YYYY-MM-DD",
-          "markdownDescription": "Default format for `{date}` without a format of its own. Text in `[ ]` is kept literally.\n\n**Examples** (for Mon, 2026-12-07, 22:10:05):\n- `YYYY-MM-DD` → `2026-12-07` · `YYYYMMDD` → `20261207` · `DD.MM.YYYY` → `07.12.2026` · `YY-M-D` → `26-12-7`\n- `YYYY-[W]WW` → `2026-W50` · `YYYY-[Q]Q` → `2026-Q4` · `DD_MMM_YYYY` → `07_Dec_2026` · `dddd` → `Monday`\n\n**Tokens:** `YYYY` `YY` year · `Q` quarter · `MM` `M` month · `MMMM` `MMM` month name · `DD` `D` day · `DDDD` `DDD` day of year · `dddd` `ddd` `dd` weekday · `d` `E` weekday number · `WW` `W` ISO week · `GGGG` ISO week year · `HH` `H` hour (0–23) · `hh` `h` hour (1–12) · `A` `a` AM/PM · `mm` `m` minute · `ss` `s` second · `SSS` milliseconds · `X` `x` Unix time",
+          "markdownDescription": "Default format for `{date}` without a format of its own. Text in `[ ]` is kept literally.\n\n**Examples** (for Mon, 2026-12-07, 22:10:05):\n- `YYYY-MM-DD` → `2026-12-07`\n- `YYYYMMDD` → `20261207`\n- `DD.MM.YYYY` → `07.12.2026`\n- `YY-M-D` → `26-12-7`\n- `YYYY-[W]WW` → `2026-W50`\n- `YYYY-[Q]Q` → `2026-Q4`\n- `DD_MMM_YYYY` → `07_Dec_2026`\n- `dddd` → `Monday`\n\n**Tokens:**\n- `YYYY` `YY` year\n- `Q` quarter\n- `MM` `M` month\n- `MMMM` `MMM` month name\n- `DD` `D` day\n- `DDDD` `DDD` day of year\n- `dddd` `ddd` `dd` weekday\n- `d` `E` weekday number\n- `WW` `W` ISO week\n- `GGGG` ISO week year\n- `HH` `H` hour (0–23)\n- `hh` `h` hour (1–12)\n- `A` `a` AM/PM\n- `mm` `m` minute\n- `ss` `s` second\n- `SSS` milliseconds\n- `X` `x` Unix time",
           "examples": [
             "YYYY-MM-DD",
             "YYYYMMDD",
@@ -336,7 +336,7 @@
         "newFileFromPath.timeFormat": {
           "type": "string",
           "default": "HH-mm",
-          "markdownDescription": "Default format for `{time}` without a format of its own. Note: `:` is not allowed in Windows file names.\n\n**Examples** (22:10:05): `HH-mm` → `22-10` · `HHmm` → `2210` · `HHmmss` → `221005` · `HH[h]mm` → `22h10` · `hh-mm A` → `10-10 PM` · `HH-mm-ss-SSS`",
+          "markdownDescription": "Default format for `{time}` without a format of its own. Note: `:` is not allowed in Windows file names.\n\n**Examples** (22:10:05):\n- `HH-mm` → `22-10`\n- `HHmm` → `2210`\n- `HHmmss` → `221005`\n- `HH[h]mm` → `22h10`\n- `hh-mm A` → `10-10 PM`\n- `HH-mm-ss-SSS`",
           "examples": [
             "HH-mm",
             "HHmm",
@@ -350,7 +350,7 @@
         "newFileFromPath.pathSeparator": {
           "type": "string",
           "default": "_",
-          "markdownDescription": "Default separator for `{path}` and `{relpath}` when none is given (can be overridden per placeholder, e.g. `{path:2..0:-}`).\n\n**Examples** for `ws/Projects/Alpha`: `_` → `ws_Projects_Alpha` · `-` → `ws-Projects-Alpha` · `.` → `ws.Projects.Alpha` · ` ` → `ws Projects Alpha` · `/` → creates subfolders",
+          "markdownDescription": "Default separator for `{path}` and `{relpath}` when none is given (can be overridden per placeholder, e.g. `{path:2..0:-}`).\n\n**Examples** (for `ws/Projects/Alpha`):\n- `_` → `ws_Projects_Alpha`\n- `-` → `ws-Projects-Alpha`\n- `.` → `ws.Projects.Alpha`\n- a space → `ws Projects Alpha`\n- `/` → creates subfolders",
           "examples": [
             "_",
             "-",
@@ -364,7 +364,7 @@
         "newFileFromPath.locale": {
           "type": "string",
           "default": "",
-          "markdownDescription": "Language for month and weekday names (`MMMM`, `MMM`, `dddd`, `ddd`). Empty = VS Code display language.\n\n**Examples:** `en` → `December`, `Monday` · `fr` → `décembre`, `lundi` · `es` → `diciembre`, `lunes` · `it`, `nl`, `pt` …",
+          "markdownDescription": "Language for month and weekday names (`MMMM`, `MMM`, `dddd`, `ddd`). Empty = VS Code display language.\n\n**Examples:**\n- `en` → `December`, `Monday`\n- `fr` → `décembre`, `lundi`\n- `es` → `diciembre`, `lunes`\n- `it`, `nl`, `pt` …",
           "examples": [
             "en",
             "fr",

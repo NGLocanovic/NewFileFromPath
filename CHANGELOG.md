@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Settings descriptions: every example and condition is now its own bullet point.
+
 ## 0.3.0
 
 - Everything (UI, settings, messages, documentation) is now in English.
